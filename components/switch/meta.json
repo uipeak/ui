@@ -1,0 +1,20 @@
+{
+  "name": "switch",
+  "version": "0.1.0",
+  "status": "standard",
+  "title": "Switch",
+  "category": "Actions",
+  "description": "An on/off setting that takes effect straight away, with a liquid thumb you can drag.",
+  "files": [
+    "switch.css",
+    "switch.js",
+    "switch.d.ts",
+    "Switch.tsx"
+  ],
+  "react": "Switch",
+  "needs": [
+    "tokens",
+    "liquid"
+  ],
+  "dependencies": []
+}

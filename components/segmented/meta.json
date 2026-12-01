@@ -1,0 +1,20 @@
+{
+  "name": "segmented",
+  "version": "0.1.0",
+  "status": "standard",
+  "title": "Segmented Control",
+  "category": "Actions",
+  "description": "A small set of choices with a liquid marker. Works from the keyboard with CSS alone.",
+  "files": [
+    "segmented.css",
+    "segmented.js",
+    "segmented.d.ts",
+    "Segmented.tsx"
+  ],
+  "react": "Segmented",
+  "needs": [
+    "tokens",
+    "liquid"
+  ],
+  "dependencies": []
+}

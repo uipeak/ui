@@ -1,0 +1,20 @@
+{
+  "name": "quantity",
+  "version": "0.2.0",
+  "status": "standard",
+  "title": "Quantity Stepper",
+  "category": "Actions",
+  "description": "An Add button that splits like liquid into minus, count and plus, and joins back at zero.",
+  "files": [
+    "quantity.css",
+    "quantity.js",
+    "quantity.d.ts",
+    "Quantity.tsx"
+  ],
+  "react": "Quantity",
+  "needs": [
+    "tokens",
+    "liquid"
+  ],
+  "dependencies": []
+}

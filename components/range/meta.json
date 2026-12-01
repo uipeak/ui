@@ -1,0 +1,20 @@
+{
+  "name": "range",
+  "version": "0.2.0",
+  "status": "standard",
+  "title": "Range Slider",
+  "category": "Forms",
+  "description": "Pick a number by dragging, with a value bubble that rises out of the thumb like liquid.",
+  "files": [
+    "range.css",
+    "range.js",
+    "range.d.ts",
+    "Range.tsx"
+  ],
+  "react": "Range",
+  "needs": [
+    "tokens",
+    "liquid"
+  ],
+  "dependencies": []
+}
