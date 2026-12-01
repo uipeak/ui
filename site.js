@@ -1,4 +1,5 @@
 import { cursorLight } from "./components/liquid.js";
+import { UIPeakAccess } from "./access.js";
 import { actionButton } from "./components/action-button/action-button.js";
 import actionButtonAsset from "./components/action-button/demo.js";
 import segmentedAsset from "./components/segmented/demo.js";
@@ -17,9 +18,10 @@ import toastAsset from "./components/toast/demo.js";
 import popoverAsset from "./components/popover/demo.js";
 import webLoaderAsset from "./components/web-loader/demo.js";
 import magneticAsset from "./components/magnetic-smear/demo.js";
+import fireAsset from "./components/fire-cursor/demo.js";
 
 // Add each approved asset here. Everything else on the site is built from this list.
-const assets = [actionButtonAsset, segmentedAsset, smartFieldAsset, passwordFieldAsset, tabsAsset, carouselAsset, switchAsset, accordionAsset, rangeAsset, holdAsset, quantityAsset, chipsAsset, dialogAsset, toastAsset, popoverAsset, webLoaderAsset, magneticAsset];
+const assets = [actionButtonAsset, segmentedAsset, smartFieldAsset, passwordFieldAsset, tabsAsset, carouselAsset, switchAsset, accordionAsset, rangeAsset, holdAsset, quantityAsset, chipsAsset, dialogAsset, toastAsset, popoverAsset, webLoaderAsset, magneticAsset, fireAsset];
 
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
@@ -401,7 +403,9 @@ function mount(a) {
   }, { hold: 1400, spinnerDelay: 400 });
 }
 
-assets.forEach(mount);
+// Pro components first, then free ones; each group keeps its own order.
+const isPro = (a) => UIPeakAccess.premium.has(a.id);
+[...assets.filter(isPro), ...assets.filter((a) => !isPro(a))].forEach(mount);
 
 // Site theme: light by default, remembered on this device. Every demo stage follows it
 // until someone picks a theme for that stage.
