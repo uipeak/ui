@@ -6,7 +6,7 @@
 // your backend that returns true for a signed-in subscriber. Nothing else changes.
 export const UIPeakAccess = {
   // Premium components, by id.
-  premium: new Set(["web-loader", "magnetic-smear", "smart-field", "carousel", "dialog", "toast"]),
+  premium: new Set(["web-loader", "magnetic-smear", "fire-cursor", "smart-field", "carousel", "dialog", "toast"]),
   // Premium looks inside otherwise free components: [control key, value].
   premiumStyles: [["effect", "ascii"]],
 
