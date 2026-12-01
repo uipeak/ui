@@ -1,0 +1,20 @@
+{
+  "name": "chips",
+  "version": "0.2.0",
+  "status": "standard",
+  "title": "Merging Chips",
+  "category": "Forms",
+  "description": "Multi-select chips where chosen neighbours join into one liquid shape.",
+  "files": [
+    "chips.css",
+    "chips.js",
+    "chips.d.ts",
+    "Chips.tsx"
+  ],
+  "react": "Chips",
+  "needs": [
+    "tokens",
+    "liquid"
+  ],
+  "dependencies": []
+}

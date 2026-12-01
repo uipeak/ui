@@ -1,0 +1,19 @@
+{
+  "name": "popover",
+  "version": "0.1.0",
+  "status": "standard",
+  "title": "Popover",
+  "category": "Overlays",
+  "description": "A small panel attached to a button. It is pulled out of the button on a liquid neck that pinches off into a pointer.",
+  "files": [
+    "popover.css",
+    "popover.js",
+    "popover.d.ts",
+    "Popover.tsx"
+  ],
+  "react": "Popover",
+  "needs": [
+    "tokens"
+  ],
+  "dependencies": []
+}

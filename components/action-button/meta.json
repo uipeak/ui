@@ -1,0 +1,20 @@
+{
+  "name": "action-button",
+  "version": "0.2.0",
+  "status": "standard",
+  "title": "Action Button",
+  "category": "Actions",
+  "description": "A button that shows the wait, stops double submits and confirms the result in place.",
+  "files": [
+    "action-button.css",
+    "action-button.js",
+    "action-button.d.ts",
+    "ActionButton.tsx"
+  ],
+  "react": "ActionButton",
+  "needs": [
+    "tokens",
+    "liquid"
+  ],
+  "dependencies": []
+}

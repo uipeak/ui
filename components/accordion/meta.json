@@ -1,0 +1,20 @@
+{
+  "name": "accordion",
+  "version": "0.1.0",
+  "status": "standard",
+  "title": "Accordion",
+  "category": "Navigation",
+  "description": "Questions that open to show their answers, with a highlight that flows to the open one.",
+  "files": [
+    "accordion.css",
+    "accordion.js",
+    "accordion.d.ts",
+    "Accordion.tsx"
+  ],
+  "react": "Accordion",
+  "needs": [
+    "tokens",
+    "liquid"
+  ],
+  "dependencies": []
+}

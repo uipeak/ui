@@ -1,0 +1,25 @@
+/* Only applies when the library is shown inside the UI Peak website (?embed=grid or ?embed=page). */
+[data-embed] .top, [data-embed] .skip, [data-embed] .head, [data-embed] .next, [data-embed] .peak { display: none !important; }
+[data-embed] body { background: transparent; }
+.pro { display: inline-flex; align-items: center; height: 20px; padding: 0 7px; border-radius: 999px; border: 1px solid #0A0A0A; color: #0A0A0A; font: 500 10px/1 "Geist Mono", ui-monospace, monospace; text-transform: uppercase; letter-spacing: .06em; flex: none; }
+[data-theme="dark"] .pro { border-color: #fff; color: #fff; }
+
+/* Grid: the website's card style */
+[data-embed="grid"] html, [data-embed="grid"] body, html[data-embed="grid"] { overflow: hidden; }
+html[data-embed="grid"] .wrap { max-width: none; margin: 0; padding: 0; gap: 0; display: block; }
+html[data-embed="grid"] #view-library { display: block !important; }
+html[data-embed="grid"] .play-page { display: none !important; }
+html[data-embed="grid"] .grid { grid-template-columns: repeat(auto-fill, minmax(min(100%, 320px), 1fr)); gap: 16px; padding: 1px; }
+html[data-embed="grid"] .card { border: 1px solid #E4E4E4; border-radius: 24px; background: #fff; padding: 8px; overflow: hidden; box-sizing: border-box; }
+html[data-embed="grid"] .asset-prev { aspect-ratio: auto; height: 232px; border-radius: 18px; background: #F5F5F7; }
+html[data-embed="grid"] .asset-body { display: flex; align-items: center; justify-content: flex-start; gap: 10px; padding: 14px 8px 8px 12px; }
+html[data-embed="grid"] .asset-body h3 { margin: 0; font: 700 15px/1.2 "Manrope", system-ui, sans-serif; letter-spacing: 0; }
+html[data-embed="grid"] .asset-body h3 a { color: #0A0A0A; text-decoration: none; }
+html[data-embed="grid"] .asset-cat { margin-left: auto; font: 500 11px/1 "Geist Mono", ui-monospace, monospace; color: #5C5C5C; text-transform: uppercase; letter-spacing: .04em; }
+html[data-embed="grid"] .asset-body .pro { order: 1; }
+html[data-embed="grid"] .asset-body .asset-cat { order: 2; }
+html[data-embed="grid"] .empty { border: 1px dashed #E4E4E4; border-radius: 24px; padding: 48px 24px; display: grid; justify-items: center; gap: 12px; text-align: center; }
+html[data-embed="grid"] .empty[hidden] { display: none; }
+
+/* Page: the component page fills the frame the website gives it */
+html[data-embed="page"] .play__bar h1 + .pro { margin-left: 2px; }

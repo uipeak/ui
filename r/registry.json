@@ -1,0 +1,350 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry.json",
+  "name": "uipeak",
+  "homepage": "https://uipeak.io",
+  "items": [
+    {
+      "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+      "name": "tokens",
+      "type": "registry:file",
+      "title": "Tokens",
+      "description": "Colours, sizes, shape and timing shared by every component.",
+      "files": [
+        {
+          "path": "components/tokens.css",
+          "type": "registry:file",
+          "target": "components/ux/tokens.css"
+        }
+      ]
+    },
+    {
+      "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+      "name": "liquid",
+      "type": "registry:file",
+      "title": "Liquid surface",
+      "description": "The shared GPU drawing engines: the liquid surface and the ASCII character surface.",
+      "files": [
+        {
+          "path": "components/liquid.js",
+          "type": "registry:file",
+          "target": "components/ux/liquid.js"
+        },
+        {
+          "path": "components/liquid.d.ts",
+          "type": "registry:file",
+          "target": "components/ux/liquid.d.ts"
+        },
+        {
+          "path": "components/ascii-surface.js",
+          "type": "registry:file",
+          "target": "components/ux/ascii-surface.js"
+        }
+      ]
+    },
+    {
+      "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+      "name": "accordion",
+      "type": "registry:component",
+      "title": "Accordion",
+      "description": "Questions that open to show their answers, with a highlight that flows to the open one.",
+      "dependencies": [],
+      "registryDependencies": [
+        "https://uipeak.io/r/tokens.json",
+        "https://uipeak.io/r/liquid.json"
+      ],
+      "files": [
+        {
+          "path": "components/accordion/accordion.css",
+          "type": "registry:file",
+          "target": "components/ux/accordion/accordion.css"
+        },
+        {
+          "path": "components/accordion/accordion.js",
+          "type": "registry:file",
+          "target": "components/ux/accordion/accordion.js"
+        },
+        {
+          "path": "components/accordion/accordion.d.ts",
+          "type": "registry:file",
+          "target": "components/ux/accordion/accordion.d.ts"
+        },
+        {
+          "path": "components/accordion/Accordion.tsx",
+          "type": "registry:file",
+          "target": "components/ux/accordion/Accordion.tsx"
+        }
+      ]
+    },
+    {
+      "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+      "name": "action-button",
+      "type": "registry:component",
+      "title": "Action Button",
+      "description": "A button that shows the wait, stops double submits and confirms the result in place.",
+      "dependencies": [],
+      "registryDependencies": [
+        "https://uipeak.io/r/tokens.json",
+        "https://uipeak.io/r/liquid.json"
+      ],
+      "files": [
+        {
+          "path": "components/action-button/action-button.css",
+          "type": "registry:file",
+          "target": "components/ux/action-button/action-button.css"
+        },
+        {
+          "path": "components/action-button/action-button.js",
+          "type": "registry:file",
+          "target": "components/ux/action-button/action-button.js"
+        },
+        {
+          "path": "components/action-button/action-button.d.ts",
+          "type": "registry:file",
+          "target": "components/ux/action-button/action-button.d.ts"
+        },
+        {
+          "path": "components/action-button/ActionButton.tsx",
+          "type": "registry:file",
+          "target": "components/ux/action-button/ActionButton.tsx"
+        }
+      ]
+    },
+    {
+      "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+      "name": "chips",
+      "type": "registry:component",
+      "title": "Merging Chips",
+      "description": "Multi-select chips where chosen neighbours join into one liquid shape.",
+      "dependencies": [],
+      "registryDependencies": [
+        "https://uipeak.io/r/tokens.json",
+        "https://uipeak.io/r/liquid.json"
+      ],
+      "files": [
+        {
+          "path": "components/chips/chips.css",
+          "type": "registry:file",
+          "target": "components/ux/chips/chips.css"
+        },
+        {
+          "path": "components/chips/chips.js",
+          "type": "registry:file",
+          "target": "components/ux/chips/chips.js"
+        },
+        {
+          "path": "components/chips/chips.d.ts",
+          "type": "registry:file",
+          "target": "components/ux/chips/chips.d.ts"
+        },
+        {
+          "path": "components/chips/Chips.tsx",
+          "type": "registry:file",
+          "target": "components/ux/chips/Chips.tsx"
+        }
+      ]
+    },
+    {
+      "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+      "name": "hold-confirm",
+      "type": "registry:component",
+      "title": "Hold-to-Confirm Button",
+      "description": "Prevents accidental deletes without a pop-up. Hold to fill the button like a glass; let go early and it drains back.",
+      "dependencies": [],
+      "registryDependencies": [
+        "https://uipeak.io/r/tokens.json",
+        "https://uipeak.io/r/liquid.json"
+      ],
+      "files": [
+        {
+          "path": "components/hold-confirm/hold-confirm.css",
+          "type": "registry:file",
+          "target": "components/ux/hold-confirm/hold-confirm.css"
+        },
+        {
+          "path": "components/hold-confirm/hold-confirm.js",
+          "type": "registry:file",
+          "target": "components/ux/hold-confirm/hold-confirm.js"
+        },
+        {
+          "path": "components/hold-confirm/hold-confirm.d.ts",
+          "type": "registry:file",
+          "target": "components/ux/hold-confirm/hold-confirm.d.ts"
+        },
+        {
+          "path": "components/hold-confirm/HoldConfirm.tsx",
+          "type": "registry:file",
+          "target": "components/ux/hold-confirm/HoldConfirm.tsx"
+        }
+      ]
+    },
+    {
+      "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+      "name": "popover",
+      "type": "registry:component",
+      "title": "Popover",
+      "description": "A small panel attached to a button. It is pulled out of the button on a liquid neck that pinches off into a pointer.",
+      "dependencies": [],
+      "registryDependencies": [
+        "https://uipeak.io/r/tokens.json"
+      ],
+      "files": [
+        {
+          "path": "components/popover/popover.css",
+          "type": "registry:file",
+          "target": "components/ux/popover/popover.css"
+        },
+        {
+          "path": "components/popover/popover.js",
+          "type": "registry:file",
+          "target": "components/ux/popover/popover.js"
+        },
+        {
+          "path": "components/popover/popover.d.ts",
+          "type": "registry:file",
+          "target": "components/ux/popover/popover.d.ts"
+        },
+        {
+          "path": "components/popover/Popover.tsx",
+          "type": "registry:file",
+          "target": "components/ux/popover/Popover.tsx"
+        }
+      ]
+    },
+    {
+      "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+      "name": "quantity",
+      "type": "registry:component",
+      "title": "Quantity Stepper",
+      "description": "An Add button that splits like liquid into minus, count and plus, and joins back at zero.",
+      "dependencies": [],
+      "registryDependencies": [
+        "https://uipeak.io/r/tokens.json",
+        "https://uipeak.io/r/liquid.json"
+      ],
+      "files": [
+        {
+          "path": "components/quantity/quantity.css",
+          "type": "registry:file",
+          "target": "components/ux/quantity/quantity.css"
+        },
+        {
+          "path": "components/quantity/quantity.js",
+          "type": "registry:file",
+          "target": "components/ux/quantity/quantity.js"
+        },
+        {
+          "path": "components/quantity/quantity.d.ts",
+          "type": "registry:file",
+          "target": "components/ux/quantity/quantity.d.ts"
+        },
+        {
+          "path": "components/quantity/Quantity.tsx",
+          "type": "registry:file",
+          "target": "components/ux/quantity/Quantity.tsx"
+        }
+      ]
+    },
+    {
+      "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+      "name": "range",
+      "type": "registry:component",
+      "title": "Range Slider",
+      "description": "Pick a number by dragging, with a value bubble that rises out of the thumb like liquid.",
+      "dependencies": [],
+      "registryDependencies": [
+        "https://uipeak.io/r/tokens.json",
+        "https://uipeak.io/r/liquid.json"
+      ],
+      "files": [
+        {
+          "path": "components/range/range.css",
+          "type": "registry:file",
+          "target": "components/ux/range/range.css"
+        },
+        {
+          "path": "components/range/range.js",
+          "type": "registry:file",
+          "target": "components/ux/range/range.js"
+        },
+        {
+          "path": "components/range/range.d.ts",
+          "type": "registry:file",
+          "target": "components/ux/range/range.d.ts"
+        },
+        {
+          "path": "components/range/Range.tsx",
+          "type": "registry:file",
+          "target": "components/ux/range/Range.tsx"
+        }
+      ]
+    },
+    {
+      "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+      "name": "segmented",
+      "type": "registry:component",
+      "title": "Segmented Control",
+      "description": "A small set of choices with a liquid marker. Works from the keyboard with CSS alone.",
+      "dependencies": [],
+      "registryDependencies": [
+        "https://uipeak.io/r/tokens.json",
+        "https://uipeak.io/r/liquid.json"
+      ],
+      "files": [
+        {
+          "path": "components/segmented/segmented.css",
+          "type": "registry:file",
+          "target": "components/ux/segmented/segmented.css"
+        },
+        {
+          "path": "components/segmented/segmented.js",
+          "type": "registry:file",
+          "target": "components/ux/segmented/segmented.js"
+        },
+        {
+          "path": "components/segmented/segmented.d.ts",
+          "type": "registry:file",
+          "target": "components/ux/segmented/segmented.d.ts"
+        },
+        {
+          "path": "components/segmented/Segmented.tsx",
+          "type": "registry:file",
+          "target": "components/ux/segmented/Segmented.tsx"
+        }
+      ]
+    },
+    {
+      "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+      "name": "switch",
+      "type": "registry:component",
+      "title": "Switch",
+      "description": "An on/off setting that takes effect straight away, with a liquid thumb you can drag.",
+      "dependencies": [],
+      "registryDependencies": [
+        "https://uipeak.io/r/tokens.json",
+        "https://uipeak.io/r/liquid.json"
+      ],
+      "files": [
+        {
+          "path": "components/switch/switch.css",
+          "type": "registry:file",
+          "target": "components/ux/switch/switch.css"
+        },
+        {
+          "path": "components/switch/switch.js",
+          "type": "registry:file",
+          "target": "components/ux/switch/switch.js"
+        },
+        {
+          "path": "components/switch/switch.d.ts",
+          "type": "registry:file",
+          "target": "components/ux/switch/switch.d.ts"
+        },
+        {
+          "path": "components/switch/Switch.tsx",
+          "type": "registry:file",
+          "target": "components/ux/switch/Switch.tsx"
+        }
+      ]
+    }
+  ]
+}

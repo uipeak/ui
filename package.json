@@ -1,0 +1,20 @@
+{
+  "name": "uipeak",
+  "version": "0.1.0",
+  "description": "UX components you can copy into any project: plain CSS and JavaScript, with React wrappers. Filled and Bordered variants.",
+  "homepage": "https://uipeak.io",
+  "repository": "github:uipeak/ui",
+  "license": "MIT",
+  "type": "module",
+  "bin": {
+    "uipeak": "bin/ux.mjs"
+  },
+  "files": [
+    "bin",
+    "components"
+  ],
+  "scripts": {
+    "registry": "node scripts/build-registry.mjs",
+    "serve": "python3 -m http.server 8765"
+  }
+}

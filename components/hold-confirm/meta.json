@@ -1,0 +1,20 @@
+{
+  "name": "hold-confirm",
+  "version": "0.1.0",
+  "status": "standard",
+  "title": "Hold-to-Confirm Button",
+  "category": "Actions",
+  "description": "Prevents accidental deletes without a pop-up. Hold to fill the button like a glass; let go early and it drains back.",
+  "files": [
+    "hold-confirm.css",
+    "hold-confirm.js",
+    "hold-confirm.d.ts",
+    "HoldConfirm.tsx"
+  ],
+  "react": "HoldConfirm",
+  "needs": [
+    "tokens",
+    "liquid"
+  ],
+  "dependencies": []
+}
