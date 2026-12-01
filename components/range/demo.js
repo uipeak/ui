@@ -74,14 +74,14 @@ const asset = {
       asset.start();
     },
     rebuild(opts) { asset.start(opts); },
-    code({ variant, size, opts, content }) {
+    code({ variant, size, shape, opts, content }) {
       if (effect === "ascii") opts = { ...opts, ascii: asciiArg(look) };
       const label = clean(content.label ?? "Monthly budget"), unit = content.unit ?? "$";
       const min = Number(content.min ?? 0) || 0, max = Math.max(min + 1, Number(content.max ?? 500) || 100);
       const step = Math.max(1, Math.round((max - min) / 50)), value = Math.round((min + (max - min) * 0.4) / step) * step;
       const format = unit ? `(value) => ${JSON.stringify(unit)} + value` : "";
       const obj = [format && `format: ${format}`, ...Object.entries(opts).map(([k, v]) => `${k}: ${v}`)].filter(Boolean);
-      const attrs = `data-variant="${variant}"` + (size !== "md" ? ` data-size="${size}"` : "");
+      const attrs = `data-variant="${variant}"` + (size !== "md" ? ` data-size="${size}"` : "") + (shape && shape !== "pill" ? ` data-shape="${shape}"` : "");
       const html = `<div class="ui-range" ${attrs}>
   <div class="ui-range__top">
     <label class="ui-range__label" for="amount">${label}</label>

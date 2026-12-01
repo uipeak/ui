@@ -45,7 +45,13 @@ export default {
 
   setup({ stage, view, sync }) { this.fx = asciiControls(view, look, sync); this.fx.show(false); wire(stage); },
   // Copied code carries the ASCII settings as they are now.
-  copyTweak: (text) => effect !== "ascii" ? text : text.replace('tabs(document.querySelector(".ui-tabs"), {', `tabs(document.querySelector(".ui-tabs"), {\n    ascii: ${asciiArg(look)},`),
+  copyTweak(text) {
+    const list = VIEWS.slice(0, shown);
+    text = text
+      .replace(/(<div class="ui-tabs__list"[^>]*>)[\s\S]*?(\n  <\/div>)/, (m, open, close) => open + list.map(([name], i) => `\n    <button role="tab" type="button" aria-selected="${!i}">${name}</button>`).join("") + close)
+      .replace(/(<div class="ui-tabs__panels">)[\s\S]*?(\n  <\/div>\n<\/div>)/, (m, open, close) => open + list.map(([name], i) => `\n    <div role="tabpanel"${i ? "" : " data-active"}>${name} content</div>`).join("") + close);
+    return effect !== "ascii" ? text : text.replace('tabs(document.querySelector(".ui-tabs"), {', `tabs(document.querySelector(".ui-tabs"), {\n    ascii: ${asciiArg(look)},`);
+  },
   onControl(key, value, { stage, sync }) {
     if (key === "effect") { effect = value; this.fx.show(value === "ascii"); }
     else if (key === "count") shown = +value;

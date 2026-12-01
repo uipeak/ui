@@ -12,6 +12,7 @@ function fluid(root) {
   stops.set(root, [...root.querySelectorAll(".ui-seg")].map((el) => fluidSegmented(el, root.matches(".stage") ? { ...settings, ascii: effect === "ascii" ? look : false } : {})));
 }
 const NAMES = ["List", "Board", "Calendar", "Timeline", "Table"];
+let count = 3;   // how many options the page shows, and so how many the copied code has
 let uid = 0;
 
 function seg(variant, count, { picked = 0, disabled = -1, label = "View", names = NAMES } = {}) {
@@ -60,10 +61,9 @@ export default {
       const has = Object.keys(opts).length;
       const obj = "{ " + Object.entries(opts).map(([k, v]) => `${k}: ${v}`).join(", ") + " }";
       const attrs = `data-variant="${variant}"` + (size !== "md" ? ` data-size="${size}"` : "") + (shape !== "pill" ? ` data-shape="${shape}"` : "");
+      const items = NAMES.slice(0, count).map((n, i) => `  <label><input type="radio" name="view" value="${n.toLowerCase()}"${i ? "" : " checked"}><span>${n}</span></label>`).join("\n");
       const html = `<div class="ui-seg" ${attrs} role="radiogroup" aria-label="View">
-  <label><input type="radio" name="view" value="list" checked><span>List</span></label>
-  <label><input type="radio" name="view" value="board"><span>Board</span></label>
-  <label><input type="radio" name="view" value="calendar"><span>Calendar</span></label>
+${items}
 </div>
 
 <script type="module">
@@ -118,7 +118,8 @@ export function ViewPicker() {
   onControl(key, value, { stage, view, sync }) {
     if (key === "effect") { effect = value; this.fx.show(value === "ascii"); fluid(stage); return sync(); }
     if (key !== "count") return;
-    stage.querySelector(".stage-in").innerHTML = demos(+value);
+    count = +value;
+    stage.querySelector(".stage-in").innerHTML = demos(count);
     fluid(stage);
     view.querySelector("[data-out]").textContent = NAMES[1];
     sync(); // re-apply size and width to the new controls

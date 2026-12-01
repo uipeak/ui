@@ -64,6 +64,25 @@ const cardCtl = (key, label, options) =>
   `<div class="seg cards" role="group" aria-label="${label}" data-ctl="${key}">` +
   options.map(([v, text, on, pic]) => `<button type="button" data-v="${v}"${on ? ' aria-pressed="true"' : ""}><span class="cards__pic">${pic || ""}</span><span>${text}</span></button>`).join("") + "</div>";
 
+// Shared settings and the components they really change. Each was tested: it must change the preview and the
+// copied code. A component not listed here takes them all; [] means none.
+const SHARED_ALL = ["variant", "shape", "size", "r", "h", "border", "speed", "colour", "font"];
+const SHARED = {
+  "action-button": SHARED_ALL.filter((k) => k !== "border"),   // the button draws its own outline
+  "range-slider": SHARED_ALL.filter((k) => k !== "speed"),     // its motion is physics, not timed
+  "toast": SHARED_ALL.filter((k) => k !== "shape" && k !== "size"),
+  "quantity-stepper": SHARED_ALL.filter((k) => k !== "border"),  // its parts have no outline to thicken
+  "web-loader": ["colour"],                                     // has its own size and motion settings
+  "fire-cursor": [],
+  "magnetic-smear": [],
+};
+// Component settings that only acted out a scene and changed nothing you copy.
+const DROP = { "action-button": ["delay", "result"] };
+// Components shown with the preview and Copy code only: no settings panel at all.
+const BARE = new Set(["magnetic-smear"]);
+const sharedOf = (a) => new Set(SHARED[a.id] || SHARED_ALL);
+const ownControls = (a) => (a.controls || []).filter((c) => !(DROP[a.id] || []).includes(c.key));
+
 const list = (items) => "<ul>" + items.map((t) => `<li>${t}</li>`).join("") + "</ul>";
 
 // A component page is three things: the preview, the controls, and one Copy code button.
@@ -72,11 +91,13 @@ const COPY = `<span class="ui-btn__face" data-face="idle">Copy code</span><span 
   `<span class="ui-btn__face" data-face="error">Select it instead</span>`;
 const PANEL = `<svg viewBox="0 0 16 16" aria-hidden="true"><rect x="2" y="3" width="12" height="10" rx="2.5"/><path d="M6.5 3v10"/></svg>`;
 function viewHTML(a) {
-  const plain = (a.controls || []).filter((c) => !c.cards).map((c) => segCtl(c.key, c.label, c.options)).join("");
+  const has = sharedOf(a), bare = BARE.has(a.id);
+  const plain = ownControls(a).filter((c) => !c.cards).map((c) => segCtl(c.key, c.label, c.options)).join("");
+  const sec = (title, body, cls) => (body.trim() ? grp(title, body, cls) : "");
   return `
   <div class="play">
     <div class="play__bar">
-      <button class="icon-btn panel-open" type="button" aria-label="Show settings (S)">${PANEL}</button>
+      ${bare ? "" : `<button class="icon-btn panel-open" type="button" aria-label="Show settings (S)">${PANEL}</button>`}
       <a class="icon-btn play__back" href="#library" aria-label="All components"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M10 3.5L5.5 8l4.5 4.5"/></svg></a>
       <h1 tabindex="-1">${a.name}</h1>
       <button class="tune__reset" type="button" hidden>Reset<b></b></button>
@@ -85,7 +106,7 @@ function viewHTML(a) {
     <div class="stage"><div class="stage-in">${a.demo}</div></div>
     <div hidden>${a.barNote || ""}</div>
   </div>
-  <aside class="ctrls" aria-label="Customise">
+  ${bare ? "" : `<aside class="ctrls" aria-label="Customise">
     <div class="ctrls__head">
       <a class="peak" href="#library" aria-label="UI Peak, all components"></a>
       <span class="ctrls__title">${a.category}</span>
@@ -94,19 +115,17 @@ function viewHTML(a) {
     <div class="ctrls__body">
     <label class="grp-pick"><span class="ui-sr">Settings group</span><select></select>${CHEV}</label>
     <div class="bar">
-      ${(a.controls || []).filter((c) => c.cards).map((c) => grp(c.label, cardCtl(c.key, c.label, c.options), "grp--style")).join("")}
-      ${grp("Preview", plain +
-        (a.tune ? segCtl("variant", "Copy as", [["filled", "Filled", true], ["bordered", "Bordered"]]) : "") +
-        segCtl("theme", "Theme", [["light", "Light"], ["dark", "Dark"]]) +
-        segCtl("motion", "Motion", [["full", "Full", true], ["reduce", "Reduced"]]) +
-        segCtl("width", "Width", [["desk", "Desktop", true], ["phone", "Phone"]]))}
-      ${grp("Shape", segCtl("shape", "Ends", [["pill", "Pill", true], ["rounded", "Rounded"]]) +
-        segCtl("size", "Size", [["sm", "S"], ["md", "M", true], ["lg", "L"]]) +
-        (a.tune ? THEME.slice(0, 3).map((c, i) => rangeCtl("theme", c, i)).join("") : ""))}
-      ${grp("Colour and type", `<div class="seg pick" role="group" aria-label="Accent colour" data-ctl="colour">
+      ${ownControls(a).filter((c) => c.cards).map((c) => grp(c.label, cardCtl(c.key, c.label, c.options), "grp--style")).join("")}
+      ${sec("Basics", plain +
+        (has.has("variant") ? segCtl("variant", "Copy as", [["filled", "Filled", true], ["bordered", "Bordered"]]) : ""))}
+      ${sec("Shape", (has.has("shape") ? segCtl("shape", "Ends", [["pill", "Pill", true], ["rounded", "Rounded"]]) : "") +
+        (has.has("size") ? segCtl("size", "Size", [["sm", "S"], ["md", "M", true], ["lg", "L"]]) : "") +
+        (a.tune ? THEME.slice(0, 3).map((c, i) => (has.has(c.key) ? rangeCtl("theme", c, i) : "")).join("") : ""))}
+      ${sec(a.tune && has.has("font") ? "Colour and type" : "Colour", (has.has("colour") ? `<div class="seg pick" role="group" aria-label="Accent colour" data-ctl="colour">
         ${SWATCHES.map(([v, n, bg], i) => `<button type="button" data-v="${v}" aria-label="${n}"${i ? "" : ' aria-pressed="true"'}><i style="background:${bg || v}"></i></button>`).join("")}
-        <label class="custom" aria-label="Pick any colour"><input type="color" value="#7C3AED"></label></div>` +
-        (a.tune ? `<label class="fs fs--select"><span class="fs__name">Font</span><select data-kind="font">${FONTS.map(([v, n]) => `<option value="${esc(v).replace(/"/g, "&quot;")}">${n}</option>`).join("")}</select></label>` + rangeCtl("theme", THEME[3], 3) : ""), "grp--colour")}
+        <label class="custom" aria-label="Pick any colour"><input type="color" value="#7C3AED"></label></div>` : "") +
+        (a.tune && has.has("font") ? `<label class="fs fs--select"><span class="fs__name">Font</span><select data-kind="font">${FONTS.map(([v, n]) => `<option value="${esc(v).replace(/"/g, "&quot;")}">${n}</option>`).join("")}</select></label>` : "") +
+        (a.tune && has.has("speed") ? rangeCtl("theme", THEME[3], 3) : ""), "grp--colour")}
     </div>
     ${a.tune ? `<div class="tune">
       ${a.tune.content ? chunks(a.tune.content.map((c) => c.type === "choice"
@@ -131,7 +150,7 @@ function viewHTML(a) {
     </div>` : ""}
     </div>
     <div class="ctrls__foot" aria-hidden="true"><span><kbd>C</kbd>Copy</span><span><kbd>R</kbd>Reset</span><span><kbd>S</kbd>Settings</span></div>
-  </aside>`;
+  </aside>`}`;
 }
 
 const stages = [];
@@ -211,7 +230,7 @@ function mount(a) {
   };
   let painted = [];
   function paint() {
-    if (!a.tune) return;
+    if (!a.tune) return writeCode();
     const vars = { ...themeVars(), ...mine.vars };
     const els = [stage, ...$$("[data-demo]", stage)];
     els.forEach((el) => {
@@ -222,7 +241,7 @@ function mount(a) {
     writeCode();
   }
   function writeCode() {
-    if (!a.tune) return;
+    if (!a.tune) return usageCode();
     const made = a.tune.code({ variant: mine.variant, size: now.size, shape: now.shape, opts: mine.opts, vars: mine.vars, content: mine.content });
     if (a.tune.embed) { copyText = embedCode(made); return; }   // one block that works pasted anywhere
     const theme = Object.entries({ ...themeVars(), ...mine.vars });
@@ -230,15 +249,28 @@ function mount(a) {
       (theme.length ? `<style>\n  :root {\n${theme.map(([k, v]) => `    ${k}: ${v};`).join("\n")}\n  }\n</style>\n` : "") +
       `<link rel="stylesheet" href="tokens.css">\n<link rel="stylesheet" href="${a.tune.name}.css">\n\n` + made.html;
   }
+  // Components without a code generator copy their usage file, with the look, size, ends and colour set as on the page.
+  let usage = "";
+  function usageCode() {
+    if (!usage) return;
+    const extra = (now.size !== "md" ? ` data-size="${now.size}"` : "") + (now.shape !== "pill" ? ` data-shape="${now.shape}"` : "");
+    let text = usage.replace(/(<(?!!)[^>]*?)data-variant="(filled|bordered)"/g, (m, open) => `${open}data-variant="${mine.variant}"${extra}`);
+    const vars = Object.entries(themeVars());
+    if (vars.length) text = `<style>\n  :root {\n${vars.map(([k, v]) => `    ${k}: ${v};`).join("\n")}\n  }\n</style>\n` + text;
+    copyText = `<!-- ${a.name} from UI Peak. Get the files with: npx github:${REPO} add ${a.id} --plain -->\n` + text;
+  }
+  // "Copy as" shows which look will be copied: the other one is dimmed until you point at it.
+  if (sharedOf(a).has("variant")) stage.dataset.copy = mine.variant;
   const ctx = { view, stage, sync: () => { sync(); paint(); } };
   a.setup?.(ctx);
   if ($(".states", view)) a.states($(".states", view), ctx);
 
   // The panel: accordion sections on wide screens, any number open at once. A dropdown on phones shows one.
-  const ctrls = $(".ctrls", view), pickSel = $(".grp-pick select", view);
+  const ctrls = $(".ctrls", view) || document.createElement("aside"), pickSel = $(".grp-pick select", view) || document.createElement("select");
   const shown = () => $$(".grp", ctrls).filter((g) => { const h = g.parentElement.closest("[hidden]"); return !h || !ctrls.contains(h); });
   const isOpen = (g) => g.classList.contains("is-open");
   function setOpen(g, on) {
+    if (!g) return;
     g.classList.toggle("is-open", on);
     $(".grp__head", g).setAttribute("aria-expanded", String(on));
     $(".grp__body", g).hidden = !on;
@@ -295,7 +327,8 @@ function mount(a) {
     el.value = el.defaultValue; el.dispatchEvent(new Event("input", { bubbles: true }));
   });
   // Hide the settings to give the component the whole screen.
-  const togglePanel = () => { view.dataset.panel = view.dataset.panel === "closed" ? "" : "closed"; };
+  const togglePanel = () => { if (!BARE.has(a.id)) view.dataset.panel = view.dataset.panel === "closed" ? "" : "closed"; };
+  if (BARE.has(a.id)) { view.dataset.panel = "closed"; view.dataset.bare = ""; }   // preview and Copy code only
   $$(".panel-x, .panel-open", view).forEach((b) => b.addEventListener("click", togglePanel));
   view.addEventListener("panel", togglePanel);
   setTimeout(recount, 0);
@@ -315,7 +348,7 @@ function mount(a) {
     mine.accent = hex.toUpperCase(); mine.on = on;
     paint();
   }
-  $('.pick input[type="color"]', view).addEventListener("input", (e) => {
+  $('.pick input[type="color"]', view)?.addEventListener("input", (e) => {
     $$(".pick button", view).forEach((x) => x.setAttribute("aria-pressed", "false"));
     setAccent(e.target.value);
   });
@@ -327,7 +360,7 @@ function mount(a) {
     const v = btn.dataset.v;
     switch (seg.dataset.ctl) {
       case "size": now.size = v; sync(); writeCode(); break;
-      case "variant": mine.variant = v; writeCode(); break;
+      case "variant": mine.variant = v; stage.dataset.copy = v; writeCode(); break;
       case "shape": now.shape = v; sync(); writeCode(); break;
       case "width": now.width = v; stage.dataset.width = v; sync(); break;
       case "theme": stage.dataset.theme = v; stage.parentElement.dataset.theme = v; break;
@@ -339,7 +372,7 @@ function mount(a) {
 
   // Make it yours: sliders write to the settings, the demo and the code follow.
   if (a.tune) {
-    const tune = $(".ctrls", view);   // every setting row lives in the panel
+    const tune = ctrls;   // every setting row lives in the panel (none for a bare component)
     const lists = { theme: THEME, var: a.tune.vars || [], opt: a.tune.options };
     tune.addEventListener("input", (e) => {
       const el = e.target, kind = el.dataset.kind;
@@ -370,7 +403,7 @@ function mount(a) {
     $(".tune__reset", view).addEventListener("click", () => {
       $$("input[type=range][data-kind]", tune).forEach((el) => { const c = lists[el.dataset.kind][+el.dataset.i]; el.value = c.def; el.nextElementSibling.textContent = (c.show || ((v) => v + (c.unit || "")))(c.def); fsPaint(el); });
       $$("input[type=checkbox][data-kind]", tune).forEach((el) => { el.checked = !!lists.opt[+el.dataset.i].def; });
-      $('select[data-kind="font"]', tune).value = "";
+      const font = $('select[data-kind="font"]', tune); if (font) font.value = "";
       Object.assign(mine, { font: "", theme: {}, opts: {}, vars: {}, content: {} });
       $$('[data-kind="content"], [data-kind="file"]', tune).forEach((el) => {
         const c = a.tune.content.find((x) => x.key === el.dataset.key);
@@ -392,9 +425,7 @@ function mount(a) {
   // Components without settings copy their usage file as it is.
   if (!a.tune) view.addEventListener("open", () => {
     if (copyText) return;
-    fetch(a.files[0].path).then((r) => r.text()).then((t) => {
-      copyText = `<!-- ${a.name} from UI Peak. Get the files with: npx github:${REPO} add ${a.id} --plain -->\n` + t.trim();
-    }).catch(() => {});
+    fetch(a.files[0].path).then((r) => (r.ok ? r.text() : "")).then((t) => { usage = t.trim(); usageCode(); }).catch(() => {});
   });
   // The one action on the page: copy the code, with every setting as it is now.
   actionButton($(".copy-code", view), async () => {
@@ -403,9 +434,11 @@ function mount(a) {
   }, { hold: 1400, spinnerDelay: 400 });
 }
 
-// Pro components first, then free ones; each group keeps its own order.
+// Order on the page: these three first, then the other Pro components, then the free ones.
+const FIRST = ["magnetic-smear", "fire-cursor", "web-loader"];
 const isPro = (a) => UIPeakAccess.premium.has(a.id);
-[...assets.filter(isPro), ...assets.filter((a) => !isPro(a))].forEach(mount);
+const rest = assets.filter((a) => !FIRST.includes(a.id));
+[...FIRST.map((id) => assets.find((a) => a.id === id)).filter(Boolean), ...rest.filter(isPro), ...rest.filter((a) => !isPro(a))].forEach(mount);
 
 // Site theme: light by default, remembered on this device. Every demo stage follows it
 // until someone picks a theme for that stage.

@@ -120,3 +120,14 @@ html[data-embed] .play-page { height: 100dvh; padding-top: 16px; }
 /* Inside uipeak.io the website provides the navigation and the heading. */
 html[data-embed] .top, html[data-embed] .head { display: none !important; }
 html[data-embed="grid"] .wrap#view-library { max-width: none; padding: 0; }
+
+/* "Copy as" on a component page: the look that will not be copied is dimmed, until you point at it. */
+.stage[data-copy] [data-demo][data-variant] { transition: opacity .25s ease; }
+.stage[data-copy="filled"] [data-demo][data-variant="bordered"],
+.stage[data-copy="bordered"] [data-demo][data-variant="filled"] { opacity: .42; }
+.stage[data-copy] [data-demo][data-variant]:is(:hover, :focus-within) { opacity: 1; }
+@media (prefers-reduced-motion: reduce) { .stage[data-copy] [data-demo][data-variant] { transition: none; } }
+
+/* A component page with no settings: the preview takes the whole width. */
+.play-page[data-bare], .play-page[data-bare][data-panel="closed"] { grid-template-columns: minmax(0, 1fr); gap: 0; }
+.play-page[data-bare] .play { border-left-color: var(--site-line); }
