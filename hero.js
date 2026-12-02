@@ -211,8 +211,8 @@ in vec2 aPos; void main() { gl_Position = vec4(aPos, 0.0, 1.0); }`
             } else {
                 b.ease += ((b.hover ? 0 : 1) - b.ease) * Math.min(1, dt * 5)
                 const t = now / 1000, dx = still ? 0 : Math.sin(t * 0.5 + b.seed) * 7 * b.ease, dy = still ? 0 : Math.cos(t * 0.37 + b.seed * 2.1) * 9 * b.ease
-                const k = still ? 400 : 62, c = still ? 40 : 7.4
-                b.vx += ((b.hx + dx - b.x) * k - b.vx * c) * dt; b.vy += ((b.hy + dy - b.y) * k - b.vy * c) * dt
+                const k = still ? 400 : 62, c = still ? 40 : 7.4, lift = b.hover || b.demo ? 5 : 0
+                b.vx += ((b.hx + dx - b.x) * k - b.vx * c) * dt; b.vy += ((b.hy + dy - lift - b.y) * k - b.vy * c) * dt
             }
             b.x += b.vx * dt; b.y += b.vy * dt
             const minX = b.w / 2 + 8, maxX = W - b.w / 2 - 8, maxY = H - b.h / 2 - 14, minY = b.h / 2 + TOP
@@ -316,7 +316,62 @@ in vec2 aPos; void main() { gl_Position = vec4(aPos, 0.0, 1.0); }`
     on(hold, "keydown", (e) => { if ((e.key === " " || e.key === "Enter") && !e.repeat) { e.preventDefault(); holdStart() } })
     on(hold, "keyup", holdEnd); on(hold, "blur", holdEnd); on(hold, "contextmenu", (e) => e.preventDefault())
 
-    const hint = $("[data-h=hint]"); if (hint) hint.textContent = "Every control here is live. Flip one. Drag one anywhere."
+    const hint = $("[data-h=hint]"); if (hint) { hint.textContent = "Every control here is live. Flip one. Drag one anywhere."; hint.classList.add("fresh") }
+
+    // The first time someone uses the hero, the hint steps back to its quiet style.
+    let used = false
+    const touched = () => { if (used) return; used = true; if (hint) hint.classList.remove("fresh") }
+    for (const b of bodies) { on(b.el, "pointerdown", touched); on(b.el, "keydown", touched) }
+    on(rng, "input", touched)
+
+    // A short self-demo, once per visit: each control shows what it does to the page, then hands over.
+    // It stops at once if the visitor clicks, taps, scrolls, types or points at a widget.
+    let demoOn = false
+    const demoTimers = [], demoRafs = []
+    const later = (ms, fn) => demoTimers.push(setTimeout(fn, ms))
+    const focusOn = (b) => { bodies.forEach((o) => { o.demo = o === b; o.el.classList.toggle("demo", o === b) }) }
+    function slide(from, to, ms, done) {
+        const t0 = performance.now()
+        const step = (now) => {
+            const t = Math.min(1, (now - t0) / ms), e = t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2
+            rng.value = String(Math.round(from + (to - from) * e)); setPull()
+            if (t < 1) demoRafs.push(requestAnimationFrame(step)); else if (done) done()
+        }
+        demoRafs.push(requestAnimationFrame(step))
+    }
+    function stopDemo() {
+        if (!demoOn) return
+        demoOn = false
+        demoTimers.forEach(clearTimeout); demoRafs.forEach(cancelAnimationFrame)
+        focusOn(null); light.classList.remove("peek")
+        if (state.mode !== base.mode) pick(base.mode)
+        if (rng.value !== base.pull) { rng.value = base.pull; setPull() }
+        if (state.density !== base.density) dens(base.density - state.density)
+        holdEnd()
+        offDemo.forEach((f) => f())
+    }
+    let base = null, offDemo = []
+    function startDemo() {
+        if (demoOn || used || dead || calm.matches || prog > 0 || document.hidden) return
+        try { if (sessionStorage.getItem("uipeak-hero-demo")) return; sessionStorage.setItem("uipeak-hero-demo", "1") } catch (e) {}
+        demoOn = true
+        base = { mode: state.mode, pull: rng.value, density: state.density }
+        const quit = () => stopDemo()
+        for (const ev of ["pointerdown", "wheel", "keydown", "touchstart"]) { window.addEventListener(ev, quit, { capture: true, passive: true }); offDemo.push(() => window.removeEventListener(ev, quit, { capture: true })) }
+        window.addEventListener("scroll", quit, { passive: true }); offDemo.push(() => window.removeEventListener("scroll", quit))
+        for (const b of bodies) { b.el.addEventListener("pointerenter", quit); offDemo.push(() => b.el.removeEventListener("pointerenter", quit)) }
+        const [bLight, bSeg, bRange, bHold, bStep] = bodies
+        focusOn(bLight); light.classList.add("peek")
+        later(380, () => light.classList.remove("peek"))
+        later(620, () => { focusOn(bSeg); pick((base.mode + 1) % 3) })
+        later(1020, () => pick((base.mode + 2) % 3))
+        later(1420, () => pick(base.mode))
+        later(1850, () => { focusOn(bRange); const from = +base.pull, to = from > 70 ? from - 35 : from + 30; slide(from, to, 450, () => later(120, () => slide(to, from, 450))) })
+        later(3000, () => { focusOn(bStep); dens(state.density < 5 ? 1 : -1) })
+        later(3450, () => dens(base.density - state.density))
+        later(3850, () => { focusOn(bHold); holdStart() })
+        later(4900, () => { focusOn(null); demoOn = false; offDemo.forEach((f) => f()) })
+    }
     hero.querySelectorAll("[data-go]").forEach((el) => on(el, "click", () => opts.go(el.dataset.go)))
     if (head) head.querySelectorAll("[data-go]").forEach((el) => on(el, "click", () => { const twin = hero.querySelector(".cta [data-go='" + el.dataset.go + "']"); if (twin) twin.click() }))
     if (head) on(head.querySelector(".logo"), "click", (e) => { if (location.pathname === "/") { e.preventDefault(); window.scrollTo({ top: 0, behavior: calm.matches ? "auto" : "smooth" }) } })
@@ -325,12 +380,13 @@ in vec2 aPos; void main() { gl_Position = vec4(aPos, 0.0, 1.0); }`
     const begin = performance.now() + 250, timers = []
     bodies.forEach((b) => { b.born = calm.matches ? 0 : begin + b.i * 110; timers.push(setTimeout(() => b.el.classList.add("in"), calm.matches ? 0 : 250 + b.i * 110)) })
     started = true
+    timers.push(setTimeout(startDemo, 1700))
     const ro = new ResizeObserver(() => { clearTimeout(ro.t); ro.t = setTimeout(layout, 120) }); ro.observe(hero.parentElement || hero)
     if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { if (!dead) layout() })
     run()
     return {
         setCount(n) { layout(); const el = $("[data-count]"); if (el && n) el.textContent = n },
-        destroy() { dead = true; run(); if (head) head.remove(); below.forEach((el) => { el.style.opacity = el.style.transform = el.style.pointerEvents = el.style.marginTop = "" }); wrap.style.height = ""; hero.querySelectorAll(".uph-live").forEach((n) => n.remove()); holdEnd(); ro.disconnect(); clearTimeout(ro.t); timers.forEach(clearTimeout); off.forEach((f) => f()) },
+        destroy() { stopDemo(); dead = true; run(); if (head) head.remove(); below.forEach((el) => { el.style.opacity = el.style.transform = el.style.pointerEvents = el.style.marginTop = "" }); wrap.style.height = ""; hero.querySelectorAll(".uph-live").forEach((n) => n.remove()); holdEnd(); ro.disconnect(); clearTimeout(ro.t); timers.forEach(clearTimeout); off.forEach((f) => f()) },
     }
 }
 

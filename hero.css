@@ -114,4 +114,17 @@
 @keyframes upl-write{0%{opacity:1;clip-path:inset(-30% -6% -30% 0)}13%{opacity:0;clip-path:inset(-30% -6% -30% 0)}14%{opacity:1;clip-path:inset(-30% 54% -30% 0)}100%{opacity:1;clip-path:inset(-30% -6% -30% 0)}}
 @media (max-width:1023px){.upn .upn-side{display:none}.upn{grid-template-columns:1fr auto 1fr}.upn .logo{grid-column:2}.upn nav{grid-column:3}}
 @media (max-width:559px){.upn .pill .lg{display:none}.upn .pill .sm{display:inline}.upn .pill{padding:0 16px}}
+/* Discoverability: a lift and a sharper edge on the widget being pointed at or demonstrated, a peek on the switch, a brighter hint until first use. */
+.uph .body{transition:opacity .4s,background-color .5s,border-color .3s ease,box-shadow .3s ease}
+@media (hover:hover){.uph .body:hover{border-color:var(--up-ink2);box-shadow:0 18px 40px -22px rgb(0 0 0 / .5)}.uph .body:hover .grip{color:var(--up-ink)}}
+.uph .body.demo{border-color:var(--up-ink2);box-shadow:0 18px 40px -22px rgb(0 0 0 / .5)}
+.uph .grip{transition:color .25s ease}
+.uph .sw[aria-checked="false"].peek::after{transform:translateX(11px)}
+.uph .sw[aria-checked="true"].peek::after{transform:translateX(13px)}
+.uph .hint{transition:color .6s ease,opacity .6s ease}
+.uph .hint::before{content:"";display:inline-block;width:6px;height:6px;margin:0 9px 1px 0;border-radius:50%;background:currentColor;vertical-align:middle;opacity:0;transition:opacity .6s ease}
+.uph .hint.fresh{color:var(--up-ink)}
+.uph .hint.fresh::before{opacity:1;animation:uph-hintdot 1.8s ease-in-out infinite}
+@keyframes uph-hintdot{50%{opacity:.25}}
+@media (prefers-reduced-motion:reduce){.uph .hint.fresh::before{animation:none}}
 
