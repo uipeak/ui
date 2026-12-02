@@ -10,6 +10,48 @@ const $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const tell = (type, data = {}) => { if (parent !== window) parent.postMessage({ type: "uipeak:" + type, ...data }, "*"); };
 const pro = () => Object.assign(document.createElement("span"), { className: "pro", textContent: "Pro", title: "Premium component" });
 
+// Like and share on each card.
+// Likes are remembered in this browser. Every like, unlike and share is also reported to the website
+// ("uipeak:track"), which can store it privately. Nothing is counted or shown publicly.
+const SITE = "https://uipeak.io";
+const LIKED = "uipeak:liked";
+const liked = new Set((() => { try { return JSON.parse(localStorage.getItem(LIKED) || "[]"); } catch { return []; } })());
+const saveLiked = () => { try { localStorage.setItem(LIKED, JSON.stringify([...liked])); } catch {} };
+const shareUrl = (id) => `${SITE}/component?c=${encodeURIComponent(id)}&utm_source=share&utm_medium=card&utm_content=${encodeURIComponent(id)}`;
+const HEART = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.3s-7.6-4.5-7.6-10.2A4.3 4.3 0 0 1 12 7.4a4.3 4.3 0 0 1 7.6 2.7c0 5.7-7.6 10.2-7.6 10.2Z"/></svg>`;
+const SHARE = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V4m0 0L8 8m4-4 4 4M6 12v6.5A1.5 1.5 0 0 0 7.5 20h9a1.5 1.5 0 0 0 1.5-1.5V12"/></svg>`;
+
+function actions(card, item) {
+  const box = document.createElement("div");
+  box.className = "acts";
+  box.innerHTML = `<button type="button" class="act act--like" aria-label="Like ${item.name}" aria-pressed="${liked.has(item.id)}">${HEART}</button>`
+    + `<button type="button" class="act act--share" aria-label="Share ${item.name}">${SHARE}</button>`
+    + `<span class="act-note" role="status" aria-live="polite"></span>`;
+  const [like, share] = $$("button", box), note = $(".act-note", box);
+  let t;
+  const say = (text) => { note.textContent = text; box.dataset.note = "on"; clearTimeout(t); t = setTimeout(() => { delete box.dataset.note; }, 1600); };
+  // The buttons sit on the preview tile, which opens the component: keep their clicks to themselves.
+  for (const ev of ["click", "pointerdown"]) box.addEventListener(ev, (e) => e.stopPropagation());
+  like.addEventListener("click", () => {
+    const on = !liked.has(item.id);
+    on ? liked.add(item.id) : liked.delete(item.id);
+    saveLiked();
+    like.setAttribute("aria-pressed", String(on));
+    if (on) { like.classList.remove("pop"); void like.offsetWidth; like.classList.add("pop"); }
+    tell("track", { event: on ? "like" : "unlike", id: item.id });
+  });
+  share.addEventListener("click", async () => {
+    const url = shareUrl(item.id), title = `${item.name} · UI Peak`;
+    if (navigator.share && matchMedia("(pointer: coarse)").matches) {
+      try { await navigator.share({ title, url }); tell("track", { event: "share", id: item.id, via: "system" }); return; }
+      catch (err) { if (err?.name === "AbortError") return; }   // cancelled, or not allowed here: fall back to copying
+    }
+    try { await navigator.clipboard.writeText(url); say("Link copied"); tell("track", { event: "share", id: item.id, via: "copy" }); }
+    catch { tell("share", { id: item.id, url, title }); }    // the website copies it instead
+  });
+  $(".asset-prev", card).append(box);
+}
+
 if (mode) {
   document.documentElement.dataset.embed = mode;
   addEventListener("load", mode === "page" ? page : grid);
@@ -22,7 +64,9 @@ function grid() {
     card.dataset.id = id;
     card.dataset.category = $(".asset-cat", card).textContent.trim();
     if (premium) $(".asset-body", card).append(pro());
-    return { id, name: link.textContent.trim(), category: card.dataset.category, words: card.dataset.words, premium };
+    const item = { id, name: link.textContent.trim(), category: card.dataset.category, words: card.dataset.words, premium };
+    actions(card, item);
+    return item;
   });
   const ids = new Set(items.map((i) => i.id));
   let query = "", category = "All";

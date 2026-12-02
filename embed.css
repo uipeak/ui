@@ -23,3 +23,23 @@ html[data-embed="grid"] .empty[hidden] { display: none; }
 
 /* Page: the component page fills the frame the website gives it */
 html[data-embed="page"] .play__bar h1 + .pro { margin-left: 2px; }
+
+/* Like and share on each card: top right of the preview. Shown on hover or keyboard focus; always on touch screens. */
+html[data-embed="grid"] .asset-prev { position: relative; }
+.acts { position: absolute; z-index: 5; top: 10px; right: 10px; display: flex; gap: 6px; opacity: 0; transform: translateY(-4px); transition: opacity .2s ease, transform .2s ease; }
+.card:hover .acts, .card:focus-within .acts, .acts[data-note], .acts:has([aria-pressed="true"]) { opacity: 1; transform: none; }
+@media (hover: none) { .acts { opacity: 1; transform: none; } }
+.act { position: relative; width: 34px; height: 34px; display: grid; place-items: center; padding: 0; border-radius: 999px; cursor: pointer; color: #0A0A0A;
+  background: rgba(255, 255, 255, .92); border: 1px solid rgba(0, 0, 0, .08); box-shadow: 0 4px 14px rgba(0, 0, 0, .06);
+  -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); transition: transform .15s ease, background-color .15s ease; }
+.act::before { content: ""; position: absolute; inset: -5px; }   /* 44px touch target */
+.act:hover { background: #fff; }
+.act:active { transform: scale(.92); }
+.act:focus-visible { outline: 2px solid #0A0A0A; outline-offset: 2px; }
+.act svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+.act--like[aria-pressed="true"] svg { fill: currentColor; }
+.act--like.pop svg { animation: act-pop .42s cubic-bezier(.3, 1.6, .5, 1); }
+@keyframes act-pop { 0% { transform: scale(.6); } 60% { transform: scale(1.18); } 100% { transform: scale(1); } }
+.act-note { position: absolute; top: calc(100% + 6px); right: 0; white-space: nowrap; padding: 6px 10px; border-radius: 999px; background: #0A0A0A; color: #fff; font: 600 11px/1 "Manrope", system-ui, sans-serif; opacity: 0; transform: translateY(-3px); transition: opacity .18s ease, transform .18s ease; pointer-events: none; }
+.acts[data-note] .act-note { opacity: 1; transform: none; }
+@media (prefers-reduced-motion: reduce) { .acts, .act, .act-note { transition: none; } .act--like.pop svg { animation: none; } }
