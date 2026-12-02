@@ -179,6 +179,34 @@
     },
     {
       "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+      "name": "magnetic-smear",
+      "type": "registry:component",
+      "title": "Magnetic Smear",
+      "description": "A card that bends toward the cursor and springs back, drawn with WebGL. Single card or a three-card gallery, light or dark.",
+      "dependencies": [],
+      "registryDependencies": [
+        "https://uipeak.io/r/tokens.json"
+      ],
+      "files": [
+        {
+          "path": "components/magnetic-smear/magnetic-smear.css",
+          "type": "registry:file",
+          "target": "components/ux/magnetic-smear/magnetic-smear.css"
+        },
+        {
+          "path": "components/magnetic-smear/magnetic-smear.js",
+          "type": "registry:file",
+          "target": "components/ux/magnetic-smear/magnetic-smear.js"
+        },
+        {
+          "path": "components/magnetic-smear/magnetic-gallery.js",
+          "type": "registry:file",
+          "target": "components/ux/magnetic-smear/magnetic-gallery.js"
+        }
+      ]
+    },
+    {
+      "$schema": "https://ui.shadcn.com/schema/registry-item.json",
       "name": "popover",
       "type": "registry:component",
       "title": "Popover",
