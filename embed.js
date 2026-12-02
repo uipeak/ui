@@ -9,6 +9,9 @@ const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const tell = (type, data = {}) => { if (parent !== window) parent.postMessage({ type: "uipeak:" + type, ...data }, "*"); };
 const pro = () => Object.assign(document.createElement("span"), { className: "pro", textContent: "Pro", title: "Premium component" });
+// A premium component that is free for a limited time gets a badge saying until when.
+const free = (id, long) => Object.assign(document.createElement("span"), { className: "pro pro--free", textContent: long ? "Free for a limited time" : "Limited time", title: "Normally a Pro component. Free to copy for a limited time." });
+const freeNow = (id) => !!(UIPeakAccess.freeNow && UIPeakAccess.freeNow(id));
 
 // Like and share on each card.
 // Likes are remembered in this browser. Every like, unlike and share is also reported to the website
@@ -74,7 +77,7 @@ function grid() {
     const link = $("h3 a", card), id = link.hash.slice(1), premium = UIPeakAccess.isPremium(id);
     card.dataset.id = id;
     card.dataset.category = $(".asset-cat", card).textContent.trim();
-    if (premium) $(".asset-body", card).append(pro());
+    if (premium) $(".asset-body", card).append(pro()); else if (freeNow(id)) $(".asset-body", card).append(free(id));
     const item = { id, name: link.textContent.trim(), category: card.dataset.category, words: card.dataset.words, premium };
     actions(card, item);
     return item;
@@ -131,6 +134,7 @@ function page() {
   const title = $("h1", view), badge = pro();
   const mark = () => { const p = UIPeakAccess.isPremium(id, view); if (p && !badge.isConnected) title.after(badge); if (!p) badge.remove(); return p; };
   mark();
+  if (freeNow(id)) title.after(free(id, true));
   view.addEventListener("click", () => setTimeout(mark), true);
 
   // Premium: Copy code asks the access module first. Free: nothing changes.

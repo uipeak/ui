@@ -3,6 +3,11 @@
 [data-embed] body { background: transparent; }
 .pro { display: inline-flex; align-items: center; height: 20px; padding: 0 7px; border-radius: 999px; border: 1px solid #0A0A0A; color: #0A0A0A; font: 500 10px/1 "Geist Mono", ui-monospace, monospace; text-transform: uppercase; letter-spacing: .06em; flex: none; }
 [data-theme="dark"] .pro { border-color: #fff; color: #fff; }
+.pro.pro--free { background: #0A0A0A; color: #fff; border-color: #0A0A0A; white-space: nowrap; }
+.pro.pro--free::before { content: ""; width: 5px; height: 5px; margin-right: 6px; border-radius: 50%; background: currentColor; animation: pro-free 1.8s ease-in-out infinite; }
+@keyframes pro-free { 50% { opacity: .25; } }
+@media (prefers-reduced-motion: reduce) { .pro.pro--free::before { animation: none; } }
+[data-theme="dark"] .pro.pro--free { background: #fff; color: #0A0A0A; border-color: #fff; }
 
 /* Grid: the website's card style */
 [data-embed="grid"] html, [data-embed="grid"] body, html[data-embed="grid"] { overflow: hidden; }
