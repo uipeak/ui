@@ -83,7 +83,9 @@ const DROP = { "action-button": ["delay", "result"] };
 // Components shown with the preview and Copy code only: no settings panel at all.
 const BARE = new Set(["magnetic-smear"]);
 const sharedOf = (a) => new Set(SHARED[a.id] || SHARED_ALL);
-const ownControls = (a) => (a.controls || []).filter((c) => !(DROP[a.id] || []).includes(c.key));
+// The ASCII style is switched off everywhere: at these sizes it adds noise, not clarity.
+// Its code stays in the library, so it can come back as its own component later.
+const ownControls = (a) => (a.controls || []).filter((c) => c.key !== "effect" && !(DROP[a.id] || []).includes(c.key));
 
 const list = (items) => "<ul>" + items.map((t) => `<li>${t}</li>`).join("") + "</ul>";
 
