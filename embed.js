@@ -52,9 +52,20 @@ function actions(card, item) {
   $(".asset-prev", card).append(box);
 }
 
+// The website's theme. It arrives in the address (?theme=dark) and again whenever someone flips it ("uipeak:theme").
+function setTheme(v) {
+  v = v === "dark" ? "dark" : "light";
+  document.documentElement.dataset.site = v;
+  document.documentElement.style.colorScheme = v;
+  const btn = $(`[data-ctl="site"] button[data-v="${v}"]`);
+  if (btn) btn.click(); else document.body.dataset.theme = v;
+}
+
 if (mode) {
   document.documentElement.dataset.embed = mode;
-  addEventListener("load", mode === "page" ? page : grid);
+  const first = new URLSearchParams(location.search).get("theme");
+  addEventListener("message", (e) => { const m = e.data || {}; if (m.type === "uipeak:theme") setTheme(m.theme); });
+  addEventListener("load", () => { if (first) setTheme(first); (mode === "page" ? page : grid)(); });
 }
 
 function grid() {

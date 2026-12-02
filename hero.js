@@ -1,0 +1,237 @@
+// UI Peak hero: six working controls that float around the headline, each one changing the page,
+// over one WebGL shader that bends around the cursor and around every control.
+// The website loads this file and calls mount(heroElement, { theme, onTheme, go }).
+const HTML = "<section class=\"uph-live\" aria-label=\"Live controls for this page\"><div class=\"body\" data-b=\"light\"><div class=\"grip\">Switch</div><div class=\"row\"><span data-h=\"l-light\">Light</span><button class=\"sw\" data-ctl role=\"switch\" aria-checked=\"false\" aria-label=\"Light mode\" data-c=\"light\"></button></div></div><div class=\"body\" data-b=\"pattern\"><div class=\"grip\">Segmented</div><div class=\"seg\" data-ctl role=\"radiogroup\" aria-label=\"Background pattern\" data-c=\"pattern\"><button role=\"radio\" aria-checked=\"true\">Dots</button><button role=\"radio\" aria-checked=\"false\" tabindex=\"-1\">Lines</button><button role=\"radio\" aria-checked=\"false\" tabindex=\"-1\">Mesh</button></div></div><div class=\"body\" data-b=\"pull\"><div class=\"grip\">Range <span data-h=\"v-pull\" style=\"margin-left:auto;margin-right:8px\">60</span></div><input class=\"rng\" data-ctl type=\"range\" min=\"0\" max=\"100\" value=\"60\" aria-label=\"Pull strength\" data-c=\"pull\"></div><div class=\"body\" data-b=\"pulse\"><div class=\"grip\">Hold to confirm</div><button class=\"hold\" data-ctl data-c=\"pulse\"><b>Hold to pulse</b><b aria-hidden=\"true\">Hold to pulse</b></button></div><div class=\"body\" data-b=\"density\"><div class=\"grip\">Stepper</div><div class=\"step\" data-ctl role=\"group\" aria-label=\"Density\"><button aria-label=\"Less dense\" data-c=\"less\">&minus;</button><output data-c=\"dens\" aria-live=\"polite\"><span>1<br>2<br>3<br>4<br>5</span></output><button aria-label=\"More dense\" data-c=\"more\">+</button></div></div><div class=\"body\" data-b=\"gravity\"><div class=\"grip\">Switch</div><div class=\"row\"><span data-h=\"l-grav\">Gravity</span><button class=\"sw\" data-ctl role=\"switch\" aria-checked=\"false\" aria-label=\"Gravity\" data-c=\"grav\"></button></div></div></section>"
+
+export function mount(hero, opts) {
+    if (!hero.querySelector(".body")) hero.insertAdjacentHTML("beforeend", HTML)
+    const $ = (s) => hero.querySelector(s)
+    const canvas = $(".uph-field"), copy = $("[data-h=copy]")
+    const calm = window.matchMedia("(prefers-reduced-motion: reduce)")
+    const state = { theme: opts.theme === "light" ? 1 : 0, mode: 0, pull: 0.6, density: 3, gravity: false }
+    const CELLS = [46, 36, 28, 21, 15]
+    const off = []
+    const on = (el, ev, fn, o) => { el.addEventListener(ev, fn, o); off.push(() => el.removeEventListener(ev, fn, o)) }
+
+    // A damped spring, stepped in small slices so every screen rate looks the same.
+    function spring(s, target, response, ratio, dt) {
+        const w = 6.283185 / response, n = Math.max(1, Math.ceil(dt / 0.004)), h = dt / n
+        for (let i = 0; i < n; i++) { s.v += (w * w * (target - s.x) - 2 * ratio * w * s.v) * h; s.x += s.v * h }
+    }
+    const sTheme = { x: state.theme, v: 0 }, sCell = { x: CELLS[2], v: 0 }, sPull = { x: 0, v: 0 }
+    const sMode = [{ x: 1, v: 0 }, { x: 0, v: 0 }, { x: 0, v: 0 }]
+    const pulse = { x: 0, y: 0, t: -1e7 }
+    const cursor = { x: -999, y: -999, k: { x: 0, v: 0 }, on: false }
+
+    const FS = `#version 300 es
+precision highp float;
+uniform vec2 uRes; uniform float uTime, uDpr, uPull, uCell, uTheme;
+uniform vec3 uMode, uCursor, uPulse; uniform vec4 uBody[6], uCopy;
+out vec4 o;
+void well(vec2 p, vec2 c, float r, float k, inout vec2 q, inout float lift) {
+  vec2 d = p - c; float f = exp(-dot(d, d) / (r * r));
+  q += d * f * k; lift += f * min(1.0, abs(k) * 4.0 + 0.25);
+}
+void main() {
+  vec2 p = vec2(gl_FragCoord.x, uRes.y - gl_FragCoord.y), q = p; float lift = 0.0;
+  for (int i = 0; i < 6; i++) well(p, uBody[i].xy, uBody[i].z, 0.55 * uPull, q, lift);
+  well(p, uCursor.xy, 150.0 * uDpr, 0.9 * uPull * uCursor.z, q, lift);
+  vec2 pd = p - uPulse.xy; float pr = length(pd), front = pr - uPulse.z * 900.0 * uDpr, sg = 70.0 * uDpr;
+  float ring = exp(-front * front / (sg * sg)) * exp(-uPulse.z * 1.6) * step(0.0, uPulse.z);
+  q += pd / max(pr, 1.0) * ring * 46.0 * uDpr; lift += ring * 1.4;
+  vec2 cd = (p - uCopy.xy) / uCopy.zw; float quiet = smoothstep(0.55, 1.25, length(cd));
+  lift *= mix(0.3, 1.0, quiet);
+  float cell = uCell * uDpr, aa = 1.2 / cell;
+  q.y += sin(q.x / cell * 0.21 + uTime * 0.5) * cell * 0.5 * (uMode.y + 0.25 * uMode.z);
+  vec2 g = fract(q / cell) - 0.5; float l = min(lift, 1.6);
+  float breathe = 0.5 + 0.5 * sin(uTime * 0.7 + (q.x + q.y) / cell * 0.16);
+  float rd = 0.055 + 0.03 * breathe + 0.1 * l;
+  float dots = smoothstep(rd + aa, rd - aa, length(g));
+  float lw = 0.022 + 0.045 * l;
+  float lines = smoothstep(lw + aa, lw - aa, abs(g.y));
+  float mesh = max(lines, smoothstep(lw + aa, lw - aa, abs(g.x)));
+  float a = dots * uMode.x + lines * uMode.y + mesh * uMode.z;
+  float strength = (0.2 + 0.1 * breathe + 0.62 * min(l, 1.0)) * mix(1.0, 0.8, uTheme) * mix(0.42, 1.0, quiet);
+  float fromEnd = (uRes.y - p.y) / uDpr;
+  float edge = smoothstep(0.0, 0.16, p.y / uRes.y) * smoothstep(0.0, 150.0, fromEnd);
+  vec3 bg = mix(vec3(0.039, 0.039, 0.043), vec3(0.961, 0.961, 0.969), uTheme);
+  vec3 fg = mix(vec3(0.961, 0.961, 0.969), vec3(0.114, 0.114, 0.122), uTheme);
+  float fade = mix(0.35, 1.0, edge) * smoothstep(0.0, 70.0, fromEnd);
+  o = vec4(mix(bg, fg, clamp(a * strength * fade, 0.0, 1.0)), 1.0);
+}`
+    const VS = `#version 300 es
+in vec2 aPos; void main() { gl_Position = vec4(aPos, 0.0, 1.0); }`
+    let gl = null, dpr = 1, W = 0, H = 0
+    const U = {}
+    const noGL = () => { gl = null; hero.classList.add("nogl"); canvas.style.display = "none" }
+    try {
+        gl = canvas.getContext("webgl2", { antialias: false, alpha: false, powerPreference: "high-performance" })
+        if (!gl) throw 0
+        const prog = gl.createProgram()
+        for (const [t, src] of [[gl.VERTEX_SHADER, VS], [gl.FRAGMENT_SHADER, FS]]) {
+            const sh = gl.createShader(t); gl.shaderSource(sh, src); gl.compileShader(sh)
+            if (!gl.getShaderParameter(sh, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(sh))
+            gl.attachShader(prog, sh)
+        }
+        gl.bindAttribLocation(prog, 0, "aPos"); gl.linkProgram(prog)
+        if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(prog))
+        gl.useProgram(prog)
+        gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer())
+        gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]), gl.STATIC_DRAW)
+        gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0)
+        for (const n of ["uRes", "uTime", "uDpr", "uPull", "uCell", "uTheme", "uMode", "uCursor", "uPulse", "uBody", "uCopy"]) U[n] = gl.getUniformLocation(prog, n)
+        on(canvas, "webglcontextlost", (e) => { e.preventDefault(); noGL() })
+    } catch (e) { if (e) console.warn(e); noGL() }
+
+    // The panels: each is a body with a home, a spring and some weight.
+    const bodies = [...hero.querySelectorAll(".body")].map((el, i) => ({ el, i, x: 0, y: 0, vx: 0, vy: 0, hx: 0, hy: 0, w: 0, h: 0, rot: 0, drag: null, seed: i * 1.7 + 0.4, born: 0, hover: false, ease: 1 }))
+    const HOMES = [[0.15, 0.3], [0.85, 0.27], [0.105, 0.62], [0.895, 0.6], [0.3, 0.86], [0.7, 0.86]]
+    let wide = true, started = false, copyBox = [0, 0, 1, 1]
+    function layout() {
+        hero.style.minHeight = ""
+        const r = hero.getBoundingClientRect(); W = r.width; wide = W >= 1024
+        if (W < 1) return
+        for (const b of bodies) { b.w = b.el.offsetWidth; b.h = b.el.offsetHeight }
+        if (wide) { H = r.height; bodies.forEach((b, i) => { b.hx = HOMES[i][0] * W; b.hy = HOMES[i][1] * H }) }
+        else {
+            const cols = W < 560 ? 2 : 3, rows = Math.ceil(bodies.length / cols), rowH = 122
+            const top = copy.offsetTop + copy.offsetHeight + 36, colW = Math.min(W / cols, 200), left = (W - colW * cols) / 2
+            H = top + rows * rowH + 56; hero.style.minHeight = H + "px"
+            bodies.forEach((b, i) => { b.hx = left + colW * ((i % cols) + 0.5); b.hy = top + rowH * (Math.floor(i / cols) + 0.5) })
+        }
+        const a = copy.firstElementChild, z = copy.lastElementChild, t = copy.offsetTop + a.offsetTop, bt = copy.offsetTop + z.offsetTop + z.offsetHeight, cw = Math.min(W - 24, 700)
+        copyBox = [W / 2, (t + bt) / 2, cw / 2 + 40, (bt - t) / 2 + 40]
+        dpr = Math.min(1.5, window.devicePixelRatio || 1)
+        canvas.width = Math.round(W * dpr); canvas.height = Math.round(H * dpr)
+        if (gl) gl.viewport(0, 0, canvas.width, canvas.height)
+        if (!started) for (const b of bodies) { b.x = b.hx; b.y = b.hy + (calm.matches ? 0 : 70) }
+    }
+
+    function physics(dt, now) {
+        const still = calm.matches
+        for (const b of bodies) {
+            if (now < b.born) continue
+            if (b.drag) {
+                const tx = b.drag.px - b.drag.ox, ty = b.drag.py - b.drag.oy
+                b.vx += ((tx - b.x) * 900 - b.vx * 46) * dt; b.vy += ((ty - b.y) * 900 - b.vy * 46) * dt
+            } else if (state.gravity) {
+                b.vy += 2600 * dt; b.vx -= b.vx * 1.4 * dt
+            } else {
+                b.ease += ((b.hover ? 0 : 1) - b.ease) * Math.min(1, dt * 5)
+                const t = now / 1000, dx = still ? 0 : Math.sin(t * 0.5 + b.seed) * 7 * b.ease, dy = still ? 0 : Math.cos(t * 0.37 + b.seed * 2.1) * 9 * b.ease
+                const k = still ? 400 : 62, c = still ? 40 : 7.4
+                b.vx += ((b.hx + dx - b.x) * k - b.vx * c) * dt; b.vy += ((b.hy + dy - b.y) * k - b.vy * c) * dt
+            }
+            b.x += b.vx * dt; b.y += b.vy * dt
+            const minX = b.w / 2 + 8, maxX = W - b.w / 2 - 8, maxY = H - b.h / 2 - 14, minY = b.h / 2 + 8
+            if (b.x < minX) { b.x = minX; b.vx = Math.abs(b.vx) * 0.4 } else if (b.x > maxX) { b.x = maxX; b.vx = -Math.abs(b.vx) * 0.4 }
+            if (b.y > maxY) { b.y = maxY; b.vy = -Math.abs(b.vy) * 0.28; if (Math.abs(b.vy) < 40) b.vy = 0 }
+            else if (b.y < minY && b.vy < 0) { b.y = minY; b.vy = Math.abs(b.vy) * 0.3 }
+        }
+        for (let i = 0; i < bodies.length; i++) for (let j = i + 1; j < bodies.length; j++) {
+            const a = bodies[i], b = bodies[j]; if (now < a.born || now < b.born) continue
+            const dx = b.x - a.x, dy = b.y - a.y, ox = (a.w + b.w) / 2 + 6 - Math.abs(dx), oy = (a.h + b.h) / 2 + 6 - Math.abs(dy)
+            if (ox <= 0 || oy <= 0) continue
+            const horiz = ox < oy, s = (horiz ? dx : dy) < 0 ? -1 : 1, o = horiz ? ox : oy
+            const ma = a.drag ? 0 : 1, mb = b.drag ? 0 : 1, m = ma + mb || 1, ax = horiz ? "x" : "y", av = horiz ? "vx" : "vy"
+            a[ax] -= s * o * ma / m; b[ax] += s * o * mb / m
+            const rel = (b[av] - a[av]) * s
+            if (rel < 0) { const jn = -1.3 * rel / m; a[av] -= s * jn * ma; b[av] += s * jn * mb }
+        }
+        for (const b of bodies) {
+            const aim = Math.max(-9, Math.min(9, b.vx * 0.012)); b.rot += (aim - b.rot) * Math.min(1, dt * 9)
+            b.el.style.transform = "translate3d(" + (b.x - b.w / 2).toFixed(2) + "px," + (b.y - b.h / 2).toFixed(2) + "px,0) rotate(" + b.rot.toFixed(2) + "deg)"
+        }
+    }
+
+    // Frame loop: runs only while the hero is on screen and the tab is visible.
+    let raf = 0, last = 0, seen = true, dead = false
+    const t0 = performance.now(), bodyData = new Float32Array(24)
+    function frame(now) {
+        raf = requestAnimationFrame(frame)
+        const dt = Math.min(0.033, Math.max(0.001, (now - last) / 1000)); last = now
+        const still = calm.matches, snap = still ? 0.02 : 1
+        physics(dt, now)
+        spring(sTheme, state.theme, 0.5 * snap, 1, dt); spring(sCell, CELLS[state.density - 1], 0.7 * snap, 0.62, dt); spring(sPull, state.pull, 0.5 * snap, 0.7, dt)
+        sMode.forEach((s, i) => spring(s, state.mode === i ? 1 : 0, 0.55 * snap, 1, dt))
+        spring(cursor.k, cursor.on ? 1 : 0, 0.45, 1, dt)
+        if (!gl) return
+        bodies.forEach((b, i) => { bodyData[i * 4] = b.x * dpr; bodyData[i * 4 + 1] = b.y * dpr; bodyData[i * 4 + 2] = b.w * (wide ? 0.62 : 0.5) * dpr })
+        gl.uniform2f(U.uRes, canvas.width, canvas.height); gl.uniform1f(U.uDpr, dpr)
+        gl.uniform1f(U.uTime, still ? 0 : (now - t0) / 1000)
+        gl.uniform1f(U.uPull, sPull.x); gl.uniform1f(U.uCell, Math.max(8, sCell.x)); gl.uniform1f(U.uTheme, Math.min(1, Math.max(0, sTheme.x)))
+        gl.uniform3f(U.uMode, sMode[0].x, sMode[1].x, sMode[2].x)
+        gl.uniform3f(U.uCursor, cursor.x * dpr, cursor.y * dpr, cursor.k.x)
+        gl.uniform3f(U.uPulse, pulse.x * dpr, pulse.y * dpr, still ? -1 : (now - pulse.t) / 1000)
+        gl.uniform4fv(U.uBody, bodyData); gl.uniform4f(U.uCopy, copyBox[0] * dpr, copyBox[1] * dpr, copyBox[2] * dpr, copyBox[3] * dpr)
+        gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4)
+    }
+    function run() { const go = seen && !document.hidden && !dead; if (go && !raf) { last = performance.now(); raf = requestAnimationFrame(frame) } else if (!go && raf) { cancelAnimationFrame(raf); raf = 0 } }
+    const io = new IntersectionObserver(([e]) => { seen = e.isIntersecting; run() }); io.observe(hero)
+    on(document, "visibilitychange", run)
+
+    // Pointer: the cursor bends the field; panels can be dragged and thrown.
+    const local = (e) => { const r = hero.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top] }
+    on(hero, "pointermove", (e) => { if (e.pointerType === "mouse") { const p = local(e); cursor.x = p[0]; cursor.y = p[1]; cursor.on = true } }, { passive: true })
+    on(hero, "pointerleave", () => { cursor.on = false })
+    for (const b of bodies) {
+        on(b.el, "pointerenter", () => { b.hover = true }); on(b.el, "pointerleave", () => { b.hover = false })
+        on(b.el, "focusin", () => { b.hover = true }); on(b.el, "focusout", () => { b.hover = false })
+        on(b.el, "pointerdown", (e) => {
+            if (e.button || e.target.closest("[data-ctl]")) return
+            if (e.pointerType !== "mouse" && !e.target.closest(".grip")) return
+            const p = local(e); b.drag = { px: p[0], py: p[1], ox: p[0] - b.x, oy: p[1] - b.y }
+            b.el.setPointerCapture(e.pointerId); b.el.classList.add("drag"); e.preventDefault()
+        })
+        on(b.el, "pointermove", (e) => { if (b.drag) { const p = local(e); b.drag.px = p[0]; b.drag.py = p[1] } })
+        const drop = () => { b.drag = null; b.el.classList.remove("drag") }
+        on(b.el, "pointerup", drop); on(b.el, "pointercancel", drop)
+    }
+
+    // The controls. Each one changes the page you are looking at.
+    const light = $("[data-c=light]"), grav = $("[data-c=grav]")
+    light.setAttribute("aria-checked", String(state.theme === 1))
+    on(light, "click", () => { const v = light.getAttribute("aria-checked") !== "true"; light.setAttribute("aria-checked", String(v)); state.theme = v ? 1 : 0; opts.onTheme(v ? "light" : "dark") })
+    on(grav, "click", () => { const v = grav.getAttribute("aria-checked") !== "true"; grav.setAttribute("aria-checked", String(v)); state.gravity = v; if (!v) for (const b of bodies) b.vy -= 300 })
+
+    const seg = $("[data-c=pattern]"), segOpts = [...seg.children]
+    function pick(i, focus) { state.mode = i; seg.style.setProperty("--i", i); segOpts.forEach((o, n) => { o.setAttribute("aria-checked", String(n === i)); o.tabIndex = n === i ? 0 : -1 }); if (focus) segOpts[i].focus() }
+    segOpts.forEach((o, i) => on(o, "click", () => pick(i)))
+    on(seg, "keydown", (e) => { const d = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 }[e.key]; if (d) { e.preventDefault(); pick((state.mode + d + 3) % 3, true) } })
+
+    const rng = $("[data-c=pull]"), rngOut = $("[data-h=v-pull]")
+    const setPull = () => { state.pull = rng.value / 100; rng.style.setProperty("--v", rng.value + "%"); rngOut.textContent = rng.value }
+    on(rng, "input", setPull); setPull()
+
+    const densOut = $("[data-c=dens]"), densRoll = densOut.querySelector("span"), less = $("[data-c=less]"), more = $("[data-c=more]")
+    function dens(d) { state.density = Math.max(1, Math.min(5, state.density + d)); densRoll.style.setProperty("--n", state.density - 1); less.disabled = state.density === 1; more.disabled = state.density === 5; densOut.setAttribute("aria-label", "Density " + state.density) }
+    on(less, "click", () => dens(-1)); on(more, "click", () => dens(1)); dens(0)
+
+    const hold = $("[data-c=pulse]"); let holdRaf = 0, holdAt = 0
+    function fire() {
+        const b = bodies[3]; pulse.x = b.x; pulse.y = b.y; pulse.t = performance.now()
+        hold.classList.remove("done"); void hold.offsetWidth; hold.classList.add("done")
+        for (const o of bodies) { if (o === b) continue; const dx = o.x - b.x, dy = o.y - b.y, d = Math.hypot(dx, dy) || 1, k = calm.matches ? 0 : 900 * Math.exp(-d / 900); o.vx += dx / d * k; o.vy += dy / d * k }
+    }
+    function holdStep(now) { const p = Math.min(1, (now - holdAt) / 650); hold.style.setProperty("--p", p); if (p < 1) holdRaf = requestAnimationFrame(holdStep); else { holdRaf = 0; fire(); setTimeout(() => { if (!holdRaf) hold.style.setProperty("--p", 0) }, 260) } }
+    const holdStart = () => { if (holdRaf) return; holdAt = performance.now(); holdRaf = requestAnimationFrame(holdStep) }
+    const holdEnd = () => { if (holdRaf) { cancelAnimationFrame(holdRaf); holdRaf = 0; hold.style.setProperty("--p", 0) } }
+    on(hold, "pointerdown", holdStart); on(hold, "pointerup", holdEnd); on(hold, "pointerleave", holdEnd); on(hold, "pointercancel", holdEnd)
+    on(hold, "keydown", (e) => { if ((e.key === " " || e.key === "Enter") && !e.repeat) { e.preventDefault(); holdStart() } })
+    on(hold, "keyup", holdEnd); on(hold, "blur", holdEnd); on(hold, "contextmenu", (e) => e.preventDefault())
+
+    hero.querySelectorAll("[data-go]").forEach((el) => on(el, "click", () => opts.go(el.dataset.go)))
+
+    layout()
+    const begin = performance.now() + 250, timers = []
+    bodies.forEach((b) => { b.born = calm.matches ? 0 : begin + b.i * 110; timers.push(setTimeout(() => b.el.classList.add("in"), calm.matches ? 0 : 250 + b.i * 110)) })
+    started = true
+    const ro = new ResizeObserver(() => { clearTimeout(ro.t); ro.t = setTimeout(layout, 120) }); ro.observe(hero.parentElement || hero)
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { if (!dead) layout() })
+    run()
+    return {
+        setCount(n) { const el = $("[data-count]"); if (el && n) el.textContent = n },
+        destroy() { dead = true; run(); hero.querySelectorAll(".uph-live").forEach((n) => n.remove()); holdEnd(); io.disconnect(); ro.disconnect(); clearTimeout(ro.t); timers.forEach(clearTimeout); off.forEach((f) => f()) },
+    }
+}
+
