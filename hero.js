@@ -14,7 +14,7 @@ export function mount(hero, opts) {
     if (head) { head.classList.add("upn"); document.body.append(head) }
     const calm = window.matchMedia("(prefers-reduced-motion: reduce)")
     const state = { theme: opts.theme === "light" ? 1 : 0, mode: 0, pull: 0.6, density: 3, gravity: false }
-    const CELLS = [46, 36, 28, 21, 15]
+    const CELLS = [28, 22, 17, 13, 10]
     const off = []
     const on = (el, ev, fn, o) => { el.addEventListener(ev, fn, o); off.push(() => el.removeEventListener(ev, fn, o)) }
 
@@ -53,17 +53,18 @@ void main() {
   vec2 cd = (p - uCopy.xy) / uCopy.zw; float quiet = smoothstep(0.55, 1.25, length(cd));
   quiet = mix(quiet, 1.0, uCalm);
   lift *= mix(0.3, 1.0, quiet) * (1.0 - uCalm);
-  float cell = uCell * uDpr, aa = 1.2 / cell;
+  float cell = uCell * uDpr, aa = 0.9 / cell;
   q.y += sin(q.x / cell * 0.21 + uTime * 0.5) * cell * 0.5 * (uMode.y + 0.25 * uMode.z);
   vec2 g = fract(q / cell) - 0.5; float l = min(lift, 1.6);
   float breathe = 0.5 + 0.5 * sin(uTime * 0.7 + (q.x + q.y) / cell * 0.16);
-  float rd = 0.055 + 0.03 * breathe + 0.1 * l;
+  float px = uDpr / cell;                                              // one screen pixel, in cells
+  float rd = max(0.85 * px, 0.058 + 0.012 * breathe + 0.035 * l);       // micro dots: they brighten near a panel more than they grow
   float dots = smoothstep(rd + aa, rd - aa, length(g));
-  float lw = 0.022 + 0.045 * l;
+  float lw = (0.38 + 0.22 * l) * px;                                    // hairlines, a touch heavier near a panel
   float lines = smoothstep(lw + aa, lw - aa, abs(g.y));
   float mesh = max(lines, smoothstep(lw + aa, lw - aa, abs(g.x)));
   float a = dots * uMode.x + lines * uMode.y + mesh * uMode.z;
-  float strength = (0.2 + 0.1 * breathe + 0.62 * min(l, 1.0)) * mix(1.0, 0.8, uTheme) * mix(0.42, 1.0, quiet) * mix(1.0, 0.5, uCalm);
+  float strength = (0.34 + 0.08 * breathe + 0.5 * min(l, 1.0)) * mix(1.0, 0.8, uTheme) * mix(0.42, 1.0, quiet) * mix(1.0, 0.5, uCalm);
   vec3 bg = mix(vec3(0.039, 0.039, 0.043), vec3(0.961, 0.961, 0.969), uTheme);
   vec3 fg = mix(vec3(0.961, 0.961, 0.969), vec3(0.114, 0.114, 0.122), uTheme);
   a *= 1.0 - cover * (1.0 - uCalm);
