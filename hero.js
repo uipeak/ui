@@ -85,7 +85,7 @@ void main() {
   float strength = (0.15 + 0.04 * breathe + 0.3 * min(l, 1.0)) * mix(1.0, 0.8, uTheme) * mix(0.42, 1.0, quiet) * mix(1.0, 0.5, uCalm);
   vec3 bg = mix(vec3(0.039, 0.039, 0.043), vec3(0.961, 0.961, 0.969), uTheme);
   vec3 fg = mix(vec3(0.961, 0.961, 0.969), vec3(0.114, 0.114, 0.122), uTheme);
-  a *= 1.0 - cover * (1.0 - uCalm);
+  a *= 1.0 - 0.35 * cover * (1.0 - uCalm);                             // a softer field behind each glass panel, still there to blur
   o = vec4(mix(bg, fg, clamp(a * strength, 0.0, 1.0)), 1.0);
 }`
     const VS = `#version 300 es
