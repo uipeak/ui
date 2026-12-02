@@ -7,11 +7,15 @@
 export const UIPeakAccess = {
   // Premium components, by id.
   premium: new Set(["web-loader", "magnetic-smear", "fire-cursor", "glass-tab-bar", "smart-field", "carousel", "dialog", "toast"]),
+  // Premium components that are free for a limited time: id and the moment the offer ends.
+  // After that moment the component is premium again by itself. Remove the line to end an offer early.
+  freeUntil: { "magnetic-smear": "2026-12-04T23:59:59+05:30" },
+  freeNow(id) { const t = this.freeUntil[id]; return !!t && Date.now() < Date.parse(t); },
   // Premium looks inside otherwise free components: [control key, value].
   premiumStyles: [["effect", "ascii"]],
 
   isPremium(id, view) {
-    if (this.premium.has(id)) return true;
+    if (this.premium.has(id) && !this.freeNow(id)) return true;
     return !!view && this.premiumStyles.some(([key, value]) => view.querySelector(`[data-ctl="${key}"] [data-v="${value}"][aria-pressed="true"]`));
   },
 
