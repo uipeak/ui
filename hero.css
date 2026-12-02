@@ -85,7 +85,7 @@
 /* Page-wide pieces: the field behind everything, the pinned hero, the navigation. */
 .upf{position:fixed;left:0;top:0;width:100vw;height:100lvh;z-index:0;display:block;pointer-events:none}
 .uph{position:sticky;top:0;z-index:1;pointer-events:auto;min-height:max(640px,100svh);transform-origin:50% 40%}
-.uph .body{-webkit-backdrop-filter:none;backdrop-filter:none}
+.uph .body{-webkit-backdrop-filter:none;backdrop-filter:none;background:color-mix(in srgb,var(--up-ink) 6%,var(--up-tile))}
 .uph .copy{padding-top:clamp(120px,22svh,220px)}
 .uph .cta .pill{height:52px;padding:0 28px;font-size:15px}
 .upn{position:fixed;left:0;right:0;top:0;z-index:5;display:flex;align-items:center;justify-content:space-between;padding:20px clamp(16px,4vw,40px);box-sizing:border-box;color:var(--up-ink);font:400 16px/1.5 Manrope,system-ui,sans-serif;-webkit-font-smoothing:antialiased;border-bottom:1px solid transparent;transition:padding .35s ease,background-color .35s ease,border-color .35s ease,-webkit-backdrop-filter .35s ease,backdrop-filter .35s ease}

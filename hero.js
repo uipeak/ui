@@ -104,12 +104,12 @@ in vec2 aPos; void main() { gl_Position = vec4(aPos, 0.0, 1.0); }`
         const r = hero.getBoundingClientRect(); W = r.width; wide = W >= 1024
         if (W < 1) return
         for (const b of bodies) { b.w = b.el.offsetWidth; b.h = b.el.offsetHeight }
-        if (wide) { H = r.height; bodies.forEach((b, i) => { b.hx = HOMES[i][0] * W; b.hy = HOMES[i][1] * H }) }
+        if (wide) { H = r.height; bodies.forEach((b, i) => { b.hx = (b.fx ?? HOMES[i][0]) * W; b.hy = (b.fy ?? HOMES[i][1]) * H }) }
         else {
             const cols = W < 560 ? 2 : 3, rows = Math.ceil(bodies.length / cols), rowH = 122
             const top = copy.offsetTop + copy.offsetHeight + 36, colW = Math.min(W / cols, 200), left = (W - colW * cols) / 2
             H = top + rows * rowH + 56; hero.style.minHeight = H + "px"
-            bodies.forEach((b, i) => { b.hx = left + colW * ((i % cols) + 0.5); b.hy = top + rowH * (Math.floor(i / cols) + 0.5) })
+            bodies.forEach((b, i) => { b.hx = b.fx != null ? b.fx * W : left + colW * ((i % cols) + 0.5); b.hy = b.fy != null ? b.fy * H : top + rowH * (Math.floor(i / cols) + 0.5) })
         }
         const a = copy.firstElementChild, z = copy.lastElementChild, t = copy.offsetTop + a.offsetTop, bt = copy.offsetTop + z.offsetTop + z.offsetHeight, cw = Math.min(W - 24, 700)
         copyBox = [W / 2, (t + bt) / 2, cw / 2 + 40, (bt - t) / 2 + 40]
@@ -139,7 +139,7 @@ in vec2 aPos; void main() { gl_Position = vec4(aPos, 0.0, 1.0); }`
         const p = Math.min(1, Math.max(0, pinned / (dist * 0.75))), ph = Math.min(1, p / 0.8), e = ph * ph * (3 - 2 * ph)
         if (p === prog && started) return
         prog = p; calmAt = performance.now()
-        if (p > 0.05) for (const b of bodies) if (b.drag) { b.drag = null; b.el.classList.remove("drag") }   // scrolling away lets go of a held panel
+        if (p > 0.05) for (const b of bodies) if (b.drag) { b.drag = null; b.el.classList.remove("drag"); settle(b) }   // scrolling away lets go of a held panel
         const move = !calm.matches
         hero.style.opacity = p > 0 ? String(1 - e) : ""
         const pb = Math.min(1, p * 1.7), eb = pb * pb * (3 - 2 * pb)
@@ -159,6 +159,20 @@ in vec2 aPos; void main() { gl_Position = vec4(aPos, 0.0, 1.0); }`
     on(window, "scroll", onScroll, { passive: true })
 
     const TOP = 84   // panels stay below the navigation
+    function settle(b) {
+        const x0 = b.w / 2 + 8, x1 = W - b.w / 2 - 8, y0 = b.h / 2 + TOP, y1 = H - b.h / 2 - 14
+        let x = Math.min(x1, Math.max(x0, b.x)), y = Math.min(y1, Math.max(y0, b.y))
+        for (let n = 0; n < 5; n++) for (const o of bodies) {            // if it was dropped on another panel, slide it to the nearest clear spot
+            if (o === b) continue
+            const gx = (b.w + o.w) / 2 + 10, gy = (b.h + o.h) / 2 + 10
+            if (Math.abs(x - o.hx) >= gx || Math.abs(y - o.hy) >= gy) continue
+            const spots = [[o.hx - gx, y], [o.hx + gx, y], [x, o.hy - gy], [x, o.hy + gy]].filter((c) => c[0] >= x0 && c[0] <= x1 && c[1] >= y0 && c[1] <= y1)
+            if (!spots.length) continue
+            spots.sort((p, q) => Math.hypot(p[0] - x, p[1] - y) - Math.hypot(q[0] - x, q[1] - y)); x = spots[0][0]; y = spots[0][1]
+        }
+        b.hx = Math.min(W - b.w / 2 - 8, Math.max(b.w / 2 + 8, x)); b.hy = Math.min(H - b.h / 2 - 14, Math.max(b.h / 2 + TOP, y))
+        b.fx = b.hx / W; b.fy = b.hy / H; b.vx = b.vy = 0
+    }
     function physics(dt, now) {
         const still = calm.matches
         for (const b of bodies) {
@@ -240,7 +254,8 @@ in vec2 aPos; void main() { gl_Position = vec4(aPos, 0.0, 1.0); }`
             b.el.setPointerCapture(e.pointerId); b.el.classList.add("drag"); e.preventDefault()
         })
         on(b.el, "pointermove", (e) => { if (b.drag) { const p = local(e); b.drag.px = p[0]; b.drag.py = p[1] } })
-        const drop = () => { b.drag = null; b.el.classList.remove("drag") }
+        // Dropped panels stay where they are put: the drop point becomes the panel's new home, with no leftover motion.
+        const drop = () => { if (!b.drag) return; b.drag = null; b.el.classList.remove("drag"); settle(b) }
         on(b.el, "pointerup", drop); on(b.el, "pointercancel", drop)
     }
 
@@ -276,6 +291,7 @@ in vec2 aPos; void main() { gl_Position = vec4(aPos, 0.0, 1.0); }`
     on(hold, "keydown", (e) => { if ((e.key === " " || e.key === "Enter") && !e.repeat) { e.preventDefault(); holdStart() } })
     on(hold, "keyup", holdEnd); on(hold, "blur", holdEnd); on(hold, "contextmenu", (e) => e.preventDefault())
 
+    const hint = $("[data-h=hint]"); if (hint) hint.textContent = "Every control here is live. Flip one. Drag one anywhere."
     hero.querySelectorAll("[data-go]").forEach((el) => on(el, "click", () => opts.go(el.dataset.go)))
     if (head) head.querySelectorAll("[data-go]").forEach((el) => on(el, "click", () => { const twin = hero.querySelector(".cta [data-go='" + el.dataset.go + "']"); if (twin) twin.click() }))
     if (head) on(head.querySelector(".logo"), "click", (e) => { if (location.pathname === "/") { e.preventDefault(); window.scrollTo({ top: 0, behavior: calm.matches ? "auto" : "smooth" }) } })
