@@ -26,4 +26,7 @@
 }
 @media (prefers-reduced-motion:reduce){.upk-chip,.upk-x{transition:none}
 }
+@media (min-width:810px){.upk-chips{justify-content:space-between !important;flex-wrap:nowrap !important;gap:6px}
+.upk-search{padding-top:8px}
+}
 

@@ -72,3 +72,27 @@
 .uph .step output{display: block; height: 22px; overflow: hidden; text-align: center; font: 500 15px/22px "Geist Mono", ui-monospace, monospace; font-variant-numeric: tabular-nums;}
 .uph .step output span{display: block; transition: transform .45s var(--up-ease); transform: translateY(calc(var(--n, 0) * -22px));}
 @media (max-width: 1023px) {.uph .body{width: 156px; padding: 8px 10px 10px; border-radius: 20px;}}
+.upn{position:absolute;inset:0 0 auto 0;z-index:5;display:flex;align-items:center;justify-content:space-between;padding:20px clamp(16px, 4vw, 40px)}
+.upn .logo{display:block;height:30px;width:70px;background:var(--up-ink);-webkit-mask:url("https://uipeak.github.io/ui/brand/logo.svg") left center/contain no-repeat;mask:url("https://uipeak.github.io/ui/brand/logo.svg") left center/contain no-repeat;transition:background-color .5s ease}
+.upn nav{display:flex;align-items:center;gap:8px}
+.upn .link{font-size:14px;font-weight:500;color:var(--up-ink2);padding:12px 14px;border-radius:999px;transition:color .2s}
+.upn .link:hover{color:var(--up-ink)}
+.upn .pill{display:inline-flex;align-items:center;justify-content:center;height:44px;padding:0 20px;border-radius:999px;font-size:14px;font-weight:600;border:1px solid var(--up-line);transition:transform .35s var(--up-ease), background .2s, border-color .2s}
+.upn .pill:hover{transform:scale(1.04);border-color:var(--up-ink)}
+.upn .pill:active{transform:scale(.96)}
+.upn .pill.solid{background:var(--up-ink);color:var(--up-bg);border-color:var(--up-ink);height:52px;padding:0 28px;font-size:15px}
+@media (max-width:1023px) {.upn .link{display:none}}
+/* Page-wide pieces: the field behind everything, the pinned hero, the navigation. */
+.upf{position:fixed;left:0;top:0;width:100vw;height:100lvh;z-index:0;display:block;pointer-events:none}
+.uph{position:sticky;top:0;z-index:1;pointer-events:auto;min-height:max(640px,100svh);transform-origin:50% 40%}
+.uph .body{-webkit-backdrop-filter:none;backdrop-filter:none}
+.uph .copy{padding-top:clamp(120px,22svh,220px)}
+.uph .cta .pill{height:52px;padding:0 28px;font-size:15px}
+.upn{position:fixed;left:0;right:0;top:0;z-index:5;display:flex;align-items:center;justify-content:space-between;padding:20px clamp(16px,4vw,40px);box-sizing:border-box;color:var(--up-ink);font:400 16px/1.5 Manrope,system-ui,sans-serif;-webkit-font-smoothing:antialiased;border-bottom:1px solid transparent;transition:padding .35s ease,background-color .35s ease,border-color .35s ease,-webkit-backdrop-filter .35s ease,backdrop-filter .35s ease}
+.upn *{box-sizing:border-box}
+.upn button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+.upn :focus-visible{outline:2px solid var(--up-ink);outline-offset:3px;border-radius:999px}
+.upn--solid{padding-top:10px;padding-bottom:10px;background:color-mix(in srgb,var(--up-bg) 70%,transparent);-webkit-backdrop-filter:blur(18px) saturate(1.2);backdrop-filter:blur(18px) saturate(1.2);border-bottom-color:var(--up-line)}
+@media (max-width:1023px){.uph{min-height:0}.uph .copy{padding-top:120px}}
+@media (prefers-reduced-motion:reduce){.upn{transition:none}}
+
