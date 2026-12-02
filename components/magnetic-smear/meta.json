@@ -1,0 +1,17 @@
+{
+  "name": "magnetic-smear",
+  "version": "0.1.0",
+  "status": "standard",
+  "title": "Magnetic Smear",
+  "category": "Effects",
+  "description": "A card that bends toward the cursor and springs back, drawn with WebGL. Single card or a three-card gallery, light or dark.",
+  "files": [
+    "magnetic-smear.css",
+    "magnetic-smear.js",
+    "magnetic-gallery.js"
+  ],
+  "needs": [
+    "tokens"
+  ],
+  "dependencies": []
+}
