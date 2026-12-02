@@ -11,7 +11,25 @@ export function mount(hero, opts) {
     const canvas = document.createElement("canvas"); canvas.className = "upf uph-live"; canvas.setAttribute("aria-hidden", "true"); wrap.prepend(canvas)
     // The navigation belongs to the whole page, so it leaves the hero and stays on screen.
     const head = $(".top")
-    if (head) { head.classList.add("upn"); document.body.append(head) }
+    if (head) {
+        head.classList.add("upn"); document.body.append(head)
+        const link = head.querySelector(".link"), logo = head.querySelector(".logo"), pill = head.querySelector(".pill")
+        const side = document.createElement("div"); side.className = "upn-side"; if (link) side.append(link); head.prepend(side)
+        if (pill) pill.innerHTML = "<span class=\"lg\">Get early access</span><span class=\"sm\">Early access</span>"
+        // The logo is drawn in three parts so it can move on hover: the wave, its dot, and the written word.
+        fetch(new URL("brand/logo.svg", import.meta.url)).then((r) => (r.ok ? r.text() : Promise.reject())).then((txt) => {
+            const svg = new DOMParser().parseFromString(txt, "image/svg+xml").documentElement
+            const parts = [...svg.children].filter((n) => /^(path|circle)$/.test(n.tagName))
+            if (dead || parts.length !== 3 || !svg.getAttribute("viewBox")) return
+            const make = (cls, nodes) => { const sp = document.createElement("span"); sp.className = cls; const c = svg.cloneNode(false); c.removeAttribute("width"); c.removeAttribute("height"); c.setAttribute("aria-hidden", "true"); nodes.forEach((n) => { const k = n.cloneNode(true); k.setAttribute("fill", "currentColor"); c.append(k) }); sp.append(c); return sp }
+            const mark = make("lm", [parts[0], parts[1]]), word = make("lp", [parts[2]])
+            mark.querySelector("path").classList.add("lw"); mark.querySelector("circle").classList.add("ld")
+            logo.append(mark, word); logo.classList.add("live")
+            const play = () => { if (calm.matches || logo.classList.contains("play")) return; logo.classList.add("play") }
+            on(logo, "pointerenter", play); on(logo, "focus", play); on(logo, "pointerdown", play)
+            on(word, "animationend", () => logo.classList.remove("play"))
+        }).catch(() => {})
+    }
     const calm = window.matchMedia("(prefers-reduced-motion: reduce)")
     const state = { theme: opts.theme === "light" ? 1 : 0, mode: 0, pull: 0.6, density: 3, gravity: false }
     const CELLS = [28, 22, 17, 13, 10]
@@ -64,7 +82,7 @@ void main() {
   float lines = smoothstep(lw + aa, lw - aa, abs(g.y));
   float mesh = max(lines, smoothstep(lw + aa, lw - aa, abs(g.x)));
   float a = dots * uMode.x + lines * uMode.y + mesh * uMode.z;
-  float strength = (0.34 + 0.08 * breathe + 0.5 * min(l, 1.0)) * mix(1.0, 0.8, uTheme) * mix(0.42, 1.0, quiet) * mix(1.0, 0.5, uCalm);
+  float strength = (0.15 + 0.04 * breathe + 0.3 * min(l, 1.0)) * mix(1.0, 0.8, uTheme) * mix(0.42, 1.0, quiet) * mix(1.0, 0.5, uCalm);
   vec3 bg = mix(vec3(0.039, 0.039, 0.043), vec3(0.961, 0.961, 0.969), uTheme);
   vec3 fg = mix(vec3(0.961, 0.961, 0.969), vec3(0.114, 0.114, 0.122), uTheme);
   a *= 1.0 - cover * (1.0 - uCalm);
@@ -104,8 +122,15 @@ in vec2 aPos; void main() { gl_Position = vec4(aPos, 0.0, 1.0); }`
         const r = hero.getBoundingClientRect(); W = r.width; wide = W >= 1024
         if (W < 1) return
         for (const b of bodies) { b.w = b.el.offsetWidth; b.h = b.el.offsetHeight }
-        if (wide) { H = r.height; bodies.forEach((b, i) => { b.hx = (b.fx ?? HOMES[i][0]) * W; b.hy = (b.fy ?? HOMES[i][1]) * H }) }
+        if (wide) {
+            // On large and ultra-wide screens the composition keeps its proportions and stays centred.
+            H = r.height
+            const SW = Math.min(W, 1480), SH = Math.min(H, 940), T = (H - SH) / 2
+            copy.style.paddingTop = Math.round(T + Math.min(220, Math.max(120, SH * 0.22))) + "px"
+            bodies.forEach((b, i) => { b.hx = b.fx != null ? b.fx * W : W / 2 + (HOMES[i][0] - 0.5) * SW; b.hy = b.fy != null ? b.fy * H : T + HOMES[i][1] * SH })
+        }
         else {
+            copy.style.paddingTop = ""
             const cols = W < 560 ? 2 : 3, rows = Math.ceil(bodies.length / cols), rowH = 122
             const top = copy.offsetTop + copy.offsetHeight + 36, colW = Math.min(W / cols, 200), left = (W - colW * cols) / 2
             H = top + rows * rowH + 56; hero.style.minHeight = H + "px"
