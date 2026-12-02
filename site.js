@@ -177,13 +177,15 @@ function mount(a) {
   // The card shows the asset working by itself, so a first-time visitor sees what it does
   // without touching anything. It stops while the cursor or keyboard focus is on the card,
   // while the card is off screen, and for people who ask for reduced motion.
-  let step = null, every = 0, count = 0, timer = 0, seen = false, held = false;
-  a.preview($(".asset-prev", card), (fn, ms) => { step = fn; every = ms; });
+  // A preview may also hand in pause(): called whenever its loop stops (off screen, hovered, hidden tab),
+  // so anything that runs on its own, like a driven cursor, can let go and stop drawing.
+  let step = null, every = 0, pause = null, count = 0, timer = 0, seen = false, held = false;
+  a.preview($(".asset-prev", card), (fn, ms, opts) => { step = fn; every = ms; pause = opts?.pause || null; });
   const calm = matchMedia("(prefers-reduced-motion: reduce)");
   const run = () => {
     const on = step && seen && !held && !calm.matches && !document.hidden;
     if (on && !timer) timer = setInterval(() => step(count++), every);
-    if (!on && timer) { clearInterval(timer); timer = 0; }
+    if (!on && timer) { clearInterval(timer); timer = 0; pause?.(); }
   };
   new IntersectionObserver(([entry]) => { seen = entry.isIntersecting; run(); }, { threshold: 0.4 }).observe(card);
   card.addEventListener("pointerenter", () => { held = true; run(); });
