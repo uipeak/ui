@@ -457,8 +457,29 @@ in vec2 aPos; void main() { gl_Position = vec4(aPos, 0.0, 1.0); }`
     let ctaFire = null
     const fireBtn = $(".cta .pill.solid")
     if (fireBtn && matchMedia("(hover: hover) and (pointer: fine)").matches) {
-        const loadFire = () => { if (!dead) import(new URL("fire-button.js", import.meta.url).href).then((m) => { if (!dead) ctaFire = m.ignite(fireBtn) }).catch(() => {}) }
+        const loadFire = () => { if (!dead) import(new URL("fire-button.js", import.meta.url).href).then((m) => { if (dead) return; ctaFire = m.ignite(fireBtn); if (ctaFire.running && ctaFire.onSound) soundSwitch() }).catch(() => {}) }
         if (window.requestIdleCallback) requestIdleCallback(loadFire, { timeout: 2500 }); else timers.push(setTimeout(loadFire, 1200))
+    }
+    // A small switch beside the buttons turns the fire's sound on and off. It shows "on" only while the
+    // visitor can really hear it: browsers keep sound off until the first click, so clicking it also allows it.
+    function soundSwitch() {
+        const row = $(".cta"); if (!row) return
+        const sw = document.createElement("button"); sw.type = "button"; sw.className = "fb-sound uph-live"; sw.dataset.fireSound = ""
+        sw.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path class="sp" d="M4 9.5h3.2L12 5.5v13l-4.8-4H4z"/><path class="w1" d="M15.5 9.2a4 4 0 0 1 0 5.6"/><path class="w2" d="M18.2 6.6a7.6 7.6 0 0 1 0 10.8"/><path class="x" d="M16 9.5l5 5M21 9.5l-5 5"/></svg>'
+        row.append(sw)
+        const place = () => {
+            const pills = row.querySelectorAll(".pill"), lastPill = pills[pills.length - 1]; if (!lastPill) return
+            const x = lastPill.offsetLeft + lastPill.offsetWidth + 12, y = lastPill.offsetTop + (lastPill.offsetHeight - 36) / 2
+            sw.style.left = x + "px"; sw.style.top = y + "px"; sw.hidden = x + 36 > row.clientWidth
+        }
+        place(); const sro = new ResizeObserver(place); sro.observe(row); off.push(() => sro.disconnect())
+        const stopWatch = ctaFire.onSound((onNow) => {
+            sw.classList.toggle("is-on", onNow); sw.setAttribute("aria-pressed", String(onNow))
+            const label = onNow ? "Turn the fire sound off" : "Turn the fire sound on"
+            sw.setAttribute("aria-label", label); sw.title = label
+        })
+        off.push(stopWatch)
+        on(sw, "click", () => ctaFire.setSound(!ctaFire.sound))
     }
     run()
     return {
