@@ -7,6 +7,8 @@ export function mount(hero, opts) {
     if (!hero.querySelector(".body")) hero.insertAdjacentHTML("beforeend", HTML)
     const $ = (s) => hero.querySelector(s)
     const copy = $("[data-h=copy]"), wrap = hero.parentElement
+    // The "19 components" line is gone: the waitlist line under the buttons does that job now.
+    hero.querySelectorAll(".copy > .eyebrow").forEach((el) => el.remove())
     const old = $(".uph-field"); if (old) old.remove()
     const canvas = document.createElement("canvas"); canvas.className = "upf uph-live"; canvas.setAttribute("aria-hidden", "true"); wrap.prepend(canvas)
     // The navigation belongs to the whole page, so it leaves the hero and stays on screen.
@@ -316,7 +318,7 @@ in vec2 aPos; void main() { gl_Position = vec4(aPos, 0.0, 1.0); }`
     on(hold, "keydown", (e) => { if ((e.key === " " || e.key === "Enter") && !e.repeat) { e.preventDefault(); holdStart() } })
     on(hold, "keyup", holdEnd); on(hold, "blur", holdEnd); on(hold, "contextmenu", (e) => e.preventDefault())
 
-    const hint = $("[data-h=hint]"); if (hint) { hint.textContent = "Every control here is live. Flip one. Drag one anywhere."; hint.classList.add("fresh") }
+    const hint = $("[data-h=hint]"); if (hint) { hint.textContent = "Everything here is live. Try it."; hint.classList.add("fresh") }
 
     // The first time someone uses the hero, the hint steps back to its quiet style.
     let used = false

@@ -156,6 +156,11 @@ html[data-up-theme="light"] .uph .body{background:rgb(255 255 255 / .45);border-
 
 
 @keyframes uph-face{to{opacity:1;transform:none}}
-@media (max-width:560px){.uph .copy>.proof{margin-top:22px;font-size:12.5px;flex-direction:column;gap:12px}.uph .proof.both .proof-live{padding-left:0}.uph .proof.both .proof-live::before{display:none}.uph .proof-faces i{width:24px;height:24px}}
+@media (max-width:560px){.uph .copy>.proof{margin-top:22px;font-size:12.5px;gap:8px 14px}.uph .proof-list{gap:10px}.uph .proof.both .proof-live{padding-left:14px}.uph .proof [data-p]{display:none}.uph .proof-faces{padding-left:7px}.uph .proof-faces i{width:24px;height:24px;margin-left:-7px}}
 @media (prefers-reduced-motion:reduce){.uph .copy>.proof,.uph .proof-faces i{animation:none;opacity:1;transform:none}.uph .proof-live i::after,.uph .proof-live b.tick{animation:none}}
+/* Hidden from the first paint; hero.js then removes it so the layout measures without it. */
+.uph .copy>.eyebrow{display:none}
+@media (max-width:1023px){.uph .copy>.hint{max-width:none}}
+@media (max-width:560px){.uph .proof-live i{margin-top:0}}
+@media (max-width:359px){.uph .proof.both .proof-live{padding-left:0}.uph .proof.both .proof-live::before{display:none}}
 
