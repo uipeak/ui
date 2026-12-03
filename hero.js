@@ -452,10 +452,18 @@ in vec2 aPos; void main() { gl_Position = vec4(aPos, 0.0, 1.0); }`
     timers.push(setTimeout(startDemo, 1700))
     const ro = new ResizeObserver(() => { clearTimeout(ro.t); ro.t = setTimeout(layout, 120) }); ro.observe(hero.parentElement || hero)
     if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { if (!dead) layout() })
+    // The main button catches fire on hover: the Fire Cursor's flames, fed from the button's outline.
+    // The cursor stays normal. Loaded when the browser is idle; nothing runs until the first hover.
+    let ctaFire = null
+    const fireBtn = $(".cta .pill.solid")
+    if (fireBtn && matchMedia("(hover: hover) and (pointer: fine)").matches) {
+        const loadFire = () => { if (!dead) import(new URL("fire-button.js", import.meta.url).href).then((m) => { if (!dead) ctaFire = m.ignite(fireBtn) }).catch(() => {}) }
+        if (window.requestIdleCallback) requestIdleCallback(loadFire, { timeout: 2500 }); else timers.push(setTimeout(loadFire, 1200))
+    }
     run()
     return {
         setCount(n) { layout(); const el = $("[data-count]"); if (el && n) el.textContent = n },
-        destroy() { stopDemo(); dead = true; cancelAnimationFrame(proofRaf); clearTimeout(pollT); run(); if (head) head.remove(); below.forEach((el) => { el.style.opacity = el.style.transform = el.style.pointerEvents = el.style.marginTop = "" }); wrap.style.height = ""; hero.querySelectorAll(".uph-live").forEach((n) => n.remove()); holdEnd(); ro.disconnect(); clearTimeout(ro.t); timers.forEach(clearTimeout); off.forEach((f) => f()) },
+        destroy() { stopDemo(); dead = true; if (ctaFire) ctaFire.destroy(); cancelAnimationFrame(proofRaf); clearTimeout(pollT); run(); if (head) head.remove(); below.forEach((el) => { el.style.opacity = el.style.transform = el.style.pointerEvents = el.style.marginTop = "" }); wrap.style.height = ""; hero.querySelectorAll(".uph-live").forEach((n) => n.remove()); holdEnd(); ro.disconnect(); clearTimeout(ro.t); timers.forEach(clearTimeout); off.forEach((f) => f()) },
     }
 }
 

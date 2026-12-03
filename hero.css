@@ -163,4 +163,8 @@ html[data-up-theme="light"] .uph .body{background:rgb(255 255 255 / .45);border-
 @media (max-width:1023px){.uph .copy>.hint{max-width:none}}
 @media (max-width:560px){.uph .proof-live i{margin-top:0}}
 @media (max-width:359px){.uph .proof.both .proof-live{padding-left:0}.uph .proof.both .proof-live::before{display:none}}
+/* The main button catches fire on hover (fire-button.js). The flames sit between the button's fill and its label. */
+.uph .cta .pill.solid{position:relative;isolation:isolate;transition:transform .35s var(--up-ease),background .2s,border-color .2s,text-shadow .5s ease}
+.uph .cta .pill.solid.fb-on{z-index:2;text-shadow:0 0 1px var(--up-ink),0 0 5px var(--up-ink),0 0 10px var(--up-ink)}
+.uph .cta .pill.solid>.fb-fire{position:absolute;z-index:-1;pointer-events:none;display:block}
 
