@@ -378,6 +378,73 @@ in vec2 aPos; void main() { gl_Position = vec4(aPos, 0.0, 1.0); }`
 
     layout()
     const begin = performance.now() + 250, timers = []
+    // Social proof under the buttons: how many people have joined the waitlist (with a small stack of faces,
+    // for now stock portraits from Unsplash, not the people who joined)
+    // and how many are on the site right now. Both numbers come from the counter in waitlist.json, so they are
+    // always real. Each visitor sends a random id, nothing personal, every 25 seconds while the tab is open;
+    // someone counts as "here" until they have been silent for a minute. A number below its minimum is not shown.
+    const PROOF_KEY = "uipeak-waitlist"
+    let proofEl = null, proofCfg = null, proofAt = 0, proofRaf = 0, pollT = 0
+    const nums = { count: 0, live: 0 }
+    const fmt = (n) => Math.round(n).toLocaleString("en-US")
+    let vid = ""; try { vid = sessionStorage.getItem("uipeak-vid") || "" } catch (e) {}
+    if (!/^[a-z0-9]{12}$/.test(vid)) { vid = Array.from(crypto.getRandomValues(new Uint8Array(12)), (x) => "abcdefghijklmnopqrstuvwxyz0123456789"[x % 36]).join(""); try { sessionStorage.setItem("uipeak-vid", vid) } catch (e) {} }
+    function roll(el, from, to, dur) {
+        if (calm.matches || from === to) { el.textContent = fmt(to); return }
+        const t0 = performance.now()
+        const step = (t) => { const k = Math.min(1, (t - t0) / dur), e = 1 - Math.pow(1 - k, 3); el.textContent = fmt(from + (to - from) * e); if (k < 1) proofRaf = requestAnimationFrame(step) }
+        proofRaf = requestAnimationFrame(step)
+    }
+    function showProof(count, live) {
+        if (dead || !proofCfg) return
+        const okCount = count >= (proofCfg.minimum || 1), okLive = live >= (proofCfg.liveMinimum || 2)
+        if (!okCount && !okLive && !proofEl) return
+        const cta = $(".cta"); if (!cta) return
+        const first = !proofEl
+        if (first) {
+            proofEl = document.createElement("p"); proofEl.className = "proof uph-live"
+            proofEl.innerHTML = '<span class="proof-list"><span class="proof-faces" aria-hidden="true"><i><img src="https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?w=96&h=96&fit=crop&crop=faces&facepad=2&fm=jpg&q=70" alt="" loading="lazy" decoding="async"></i><i><img src="https://images.unsplash.com/photo-1770908714581-be644af7044f?w=96&h=96&fit=crop&crop=faces&facepad=2&fm=jpg&q=70" alt="" loading="lazy" decoding="async"></i><i><img src="https://images.unsplash.com/photo-1542909168-82c3e7fdca5c?w=96&h=96&fit=crop&crop=faces&facepad=2&fm=jpg&q=70" alt="" loading="lazy" decoding="async"></i><i><img src="https://images.unsplash.com/photo-1654765437547-6b572f52ee1a?w=96&h=96&fit=crop&crop=faces&facepad=2&fm=jpg&q=70" alt="" loading="lazy" decoding="async"></i><i><img src="https://images.unsplash.com/photo-1768247695735-e10baa73e917?w=96&h=96&fit=crop&crop=faces&facepad=2&fm=jpg&q=70" alt="" loading="lazy" decoding="async"></i></span><span class="proof-text"><b>0</b> <span data-p>people</span> on the waitlist</span></span><span class="proof-live"><i aria-hidden="true"></i><span><b>0</b> here now</span></span>'
+            cta.after(proofEl)
+            proofEl.querySelectorAll(".proof-faces img").forEach((img) => img.addEventListener("error", () => img.remove(), { once: true }))
+        }
+        const list = proofEl.querySelector(".proof-list"), now = proofEl.querySelector(".proof-live")
+        const wasList = !list.hidden && !first, wasLive = !now.hidden && !first
+        list.hidden = !okCount; now.hidden = !okLive; proofEl.classList.toggle("both", okCount && okLive)
+        proofEl.hidden = !okCount && !okLive
+        cancelAnimationFrame(proofRaf)
+        if (okCount) {
+            proofEl.querySelector("[data-p]").textContent = count === 1 ? "person" : "people"
+            roll(list.querySelector("b"), wasList ? nums.count : 0, count, wasList ? 600 : 1100)
+        }
+        if (okLive) { const b = now.querySelector("b"); b.textContent = fmt(live); if (wasLive && live !== nums.live && !calm.matches) { b.classList.remove("tick"); void b.offsetWidth; b.classList.add("tick") } }
+        nums.count = count; nums.live = live
+        proofEl.setAttribute("aria-label", [okCount ? fmt(count) + (count === 1 ? " person" : " people") + " on the waitlist" : "", okLive ? fmt(live) + " here now" : ""].filter(Boolean).join(", "))
+        if (first || wasList !== okCount || wasLive !== okLive) layout()
+    }
+    function loadProof() {
+        if (dead || !proofCfg || !proofCfg.countUrl || document.hidden) return
+        proofAt = Date.now()
+        const url = proofCfg.countUrl + (proofCfg.countUrl.includes("?") ? "&" : "?") + "v=" + vid
+        fetch(url, { cache: "no-store" }).then((r) => (r.ok ? r.json() : Promise.reject())).then((d) => {
+            const count = Number(d && d.count), live = Number(d && d.live)
+            if (!Number.isFinite(count) || count < 0) return
+            try { localStorage.setItem(PROOF_KEY, String(count)) } catch (e) {}
+            showProof(count, Number.isFinite(live) ? live : 0)
+        }).catch(() => {})
+    }
+    function poll() { clearTimeout(pollT); if (dead) return; loadProof(); pollT = setTimeout(poll, 25000) }
+    fetch(new URL("waitlist.json", import.meta.url), { cache: "no-cache" }).then((r) => (r.ok ? r.json() : Promise.reject())).then((cfg) => {
+        if (dead || !cfg || !cfg.countUrl) return
+        proofCfg = cfg
+        let saved = 0; try { saved = Number(localStorage.getItem(PROOF_KEY)) || 0 } catch (e) {}
+        if (saved) showProof(saved, 0)
+        poll()
+    }).catch(() => {})
+    // Someone just joined: read the numbers again once the form has had time to deliver.
+    on(document, "submit", () => { timers.push(setTimeout(loadProof, 4000), setTimeout(loadProof, 12000)) }, true)
+    // A hidden tab stops reporting, so it drops out of "here now"; coming back reports at once.
+    on(document, "visibilitychange", () => { if (document.hidden) clearTimeout(pollT); else poll() })
+
     bodies.forEach((b) => { b.born = calm.matches ? 0 : begin + b.i * 110; timers.push(setTimeout(() => b.el.classList.add("in"), calm.matches ? 0 : 250 + b.i * 110)) })
     started = true
     timers.push(setTimeout(startDemo, 1700))
@@ -386,7 +453,7 @@ in vec2 aPos; void main() { gl_Position = vec4(aPos, 0.0, 1.0); }`
     run()
     return {
         setCount(n) { layout(); const el = $("[data-count]"); if (el && n) el.textContent = n },
-        destroy() { stopDemo(); dead = true; run(); if (head) head.remove(); below.forEach((el) => { el.style.opacity = el.style.transform = el.style.pointerEvents = el.style.marginTop = "" }); wrap.style.height = ""; hero.querySelectorAll(".uph-live").forEach((n) => n.remove()); holdEnd(); ro.disconnect(); clearTimeout(ro.t); timers.forEach(clearTimeout); off.forEach((f) => f()) },
+        destroy() { stopDemo(); dead = true; cancelAnimationFrame(proofRaf); clearTimeout(pollT); run(); if (head) head.remove(); below.forEach((el) => { el.style.opacity = el.style.transform = el.style.pointerEvents = el.style.marginTop = "" }); wrap.style.height = ""; hero.querySelectorAll(".uph-live").forEach((n) => n.remove()); holdEnd(); ro.disconnect(); clearTimeout(ro.t); timers.forEach(clearTimeout); off.forEach((f) => f()) },
     }
 }
 
