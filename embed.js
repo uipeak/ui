@@ -60,13 +60,14 @@ function actions(card, item) {
 // The numbers are real (see copies.js) and refresh every two minutes while the grid is on screen.
 // A component below the minimum in waitlist.json shows no line yet, rather than a small number.
 const COPY_ICON = `<svg viewBox="0 0 16 16" aria-hidden="true"><rect x="5.25" y="5.25" width="8" height="8" rx="2"/><path d="M10.75 5.25V4.5a1.75 1.75 0 0 0-1.75-1.75H4.5A1.75 1.75 0 0 0 2.75 4.5V9a1.75 1.75 0 0 0 1.75 1.75h.75"/></svg>`;
+const copyLines = new Map();   // kept apart from the items, which are posted to the website and must stay plain data
 function copiesLine(card, item) {
   const line = document.createElement("p");
   line.className = "asset-copies";
   line.dataset.empty = "";
   line.innerHTML = `${COPY_ICON}<span></span>`;
   $(".asset-body", card).after(line);
-  item.copiesEl = line;
+  copyLines.set(item.id, line);
 }
 async function showCopies(items) {
   const min = await copyMinimum();
@@ -76,7 +77,7 @@ async function showCopies(items) {
     // Once any card shows a count, every card keeps the line's space, so names stay level across a row.
     document.documentElement.toggleAttribute("data-copies", items.some((i) => (Number(copies[i.id]) || 0) >= min));
     for (const item of items) {
-      const n = Math.max(0, Math.floor(Number(copies[item.id]) || 0)), line = item.copiesEl, text = $("span", line);
+      const n = Math.max(0, Math.floor(Number(copies[item.id]) || 0)), line = copyLines.get(item.id), text = $("span", line);
       if (n < min) { line.dataset.empty = ""; continue; }
       const label = `${short(n)} ${n === 1 ? "copy" : "copies"}`;
       if (text.textContent === label) continue;
