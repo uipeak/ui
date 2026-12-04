@@ -1,5 +1,6 @@
 {
   "countUrl": "https://script.google.com/macros/s/AKfycbzL72nkSFubth_Yx8Dh_fj_ZQoiZybILiluzq_hMqZKeKmABhlPFfN6PLKL-d08QSY/exec",
   "minimum": 10,
-  "liveMinimum": 2
+  "liveMinimum": 2,
+  "copyMinimum": 10
 }

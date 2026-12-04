@@ -3,6 +3,7 @@
 //   ?embed=page#<id>    one component page: preview, controls, Copy code
 // Without ?embed the library works as before.
 import { UIPeakAccess } from "./access.js";
+import { loadCopies, copyMinimum, short } from "./copies.js";
 
 const mode = new URLSearchParams(location.search).get("embed");
 const $ = (s, r = document) => r.querySelector(s);
@@ -55,6 +56,48 @@ function actions(card, item) {
   $(".asset-prev", card).append(box);
 }
 
+// How many times each component has been copied, as a quiet line under its name.
+// The numbers are real (see copies.js) and refresh every two minutes while the grid is on screen.
+// A component below the minimum in waitlist.json shows no line yet, rather than a small number.
+const COPY_ICON = `<svg viewBox="0 0 16 16" aria-hidden="true"><rect x="5.25" y="5.25" width="8" height="8" rx="2"/><path d="M10.75 5.25V4.5a1.75 1.75 0 0 0-1.75-1.75H4.5A1.75 1.75 0 0 0 2.75 4.5V9a1.75 1.75 0 0 0 1.75 1.75h.75"/></svg>`;
+function copiesLine(card, item) {
+  const line = document.createElement("p");
+  line.className = "asset-copies";
+  line.dataset.empty = "";
+  line.innerHTML = `${COPY_ICON}<span></span>`;
+  $(".asset-body", card).after(line);
+  item.copiesEl = line;
+}
+async function showCopies(items) {
+  const min = await copyMinimum();
+  const calm = matchMedia("(prefers-reduced-motion: reduce)");
+  let timer = 0;
+  const paint = (copies) => {
+    // Once any card shows a count, every card keeps the line's space, so names stay level across a row.
+    document.documentElement.toggleAttribute("data-copies", items.some((i) => (Number(copies[i.id]) || 0) >= min));
+    for (const item of items) {
+      const n = Math.max(0, Math.floor(Number(copies[item.id]) || 0)), line = item.copiesEl, text = $("span", line);
+      if (n < min) { line.dataset.empty = ""; continue; }
+      const label = `${short(n)} ${n === 1 ? "copy" : "copies"}`;
+      if (text.textContent === label) continue;
+      const first = "empty" in line.dataset;
+      text.textContent = label;
+      delete line.dataset.empty;
+      line.title = `Code copied ${n.toLocaleString("en-US")} ${n === 1 ? "time" : "times"}`;
+      line.setAttribute("aria-label", line.title);
+      if (!first && !calm.matches) { line.classList.remove("tick"); void line.offsetWidth; line.classList.add("tick"); }
+    }
+    tell("height", { height: Math.ceil($("#view-library").getBoundingClientRect().height) });
+  };
+  const load = async () => {
+    clearTimeout(timer);
+    if (!document.hidden) { const copies = await loadCopies(); if (copies) paint(copies); }
+    timer = setTimeout(load, 120000);
+  };
+  addEventListener("visibilitychange", () => { if (!document.hidden) load(); });
+  load();
+}
+
 // The website's theme. It arrives in the address (?theme=dark) and again whenever someone flips it ("uipeak:theme").
 function setTheme(v) {
   v = v === "dark" ? "dark" : "light";
@@ -80,8 +123,10 @@ function grid() {
     if (premium) $(".asset-body", card).append(pro()); else if (freeNow(id)) $(".asset-body", card).append(free(id));
     const item = { id, name: link.textContent.trim(), category: card.dataset.category, words: card.dataset.words, premium };
     actions(card, item);
+    copiesLine(card, item);
     return item;
   });
+  showCopies(items);
   const ids = new Set(items.map((i) => i.id));
   let query = "", category = "All";
 

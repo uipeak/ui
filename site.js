@@ -1,5 +1,6 @@
 import { cursorLight } from "./components/liquid.js";
 import { UIPeakAccess } from "./access.js";
+import { recordCopy } from "./copies.js";
 import { actionButton } from "./components/action-button/action-button.js";
 import actionButtonAsset from "./components/action-button/demo.js";
 import segmentedAsset from "./components/segmented/demo.js";
@@ -437,6 +438,7 @@ function mount(a) {
   actionButton($(".copy-code", view), async () => {
     if (!copyText) throw new Error("Nothing to copy yet");
     await navigator.clipboard.writeText(a.copyTweak ? a.copyTweak(copyText) : copyText);
+    recordCopy(a.id);   // counted only once the code is really on the clipboard
   }, { hold: 1400, spinnerDelay: 400 });
 }
 
