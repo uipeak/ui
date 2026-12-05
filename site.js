@@ -21,9 +21,10 @@ import webLoaderAsset from "./components/web-loader/demo.js";
 import magneticAsset from "./components/magnetic-smear/demo.js";
 import fireAsset from "./components/fire-cursor/demo.js";
 import glassTabBarAsset from "./components/glass-tab-bar/demo.js";
+import wavePreloaderAsset from "./components/wave-preloader/demo.js";
 
 // Add each approved asset here. Everything else on the site is built from this list.
-const assets = [actionButtonAsset, segmentedAsset, smartFieldAsset, passwordFieldAsset, tabsAsset, carouselAsset, switchAsset, accordionAsset, rangeAsset, holdAsset, quantityAsset, chipsAsset, dialogAsset, toastAsset, popoverAsset, webLoaderAsset, magneticAsset, fireAsset, glassTabBarAsset];
+const assets = [actionButtonAsset, segmentedAsset, smartFieldAsset, passwordFieldAsset, tabsAsset, carouselAsset, switchAsset, accordionAsset, rangeAsset, holdAsset, quantityAsset, chipsAsset, dialogAsset, toastAsset, popoverAsset, webLoaderAsset, magneticAsset, fireAsset, glassTabBarAsset, wavePreloaderAsset];
 
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
@@ -78,6 +79,7 @@ const SHARED = {
   "fire-cursor": [],
   "magnetic-smear": [],
   "glass-tab-bar": [],                                          // has its own glass and motion settings
+  "wave-preloader": [],                                         // has its own style, paper and motion settings
 };
 // Component settings that only acted out a scene and changed nothing you copy.
 const DROP = { "action-button": ["delay", "result"] };
@@ -443,7 +445,7 @@ function mount(a) {
 }
 
 // Order on the page: these first, then the other Pro components, then the free ones.
-const FIRST = ["magnetic-smear", "fire-cursor", "web-loader", "glass-tab-bar"];
+const FIRST = ["wave-preloader", "magnetic-smear", "fire-cursor", "web-loader", "glass-tab-bar"];
 const isPro = (a) => UIPeakAccess.premium.has(a.id);
 const rest = assets.filter((a) => !FIRST.includes(a.id));
 [...FIRST.map((id) => assets.find((a) => a.id === id)).filter(Boolean), ...rest.filter(isPro), ...rest.filter((a) => !isPro(a))].forEach(mount);
