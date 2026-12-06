@@ -342,6 +342,39 @@
     },
     {
       "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+      "name": "select",
+      "type": "registry:component",
+      "title": "Dropdown Select",
+      "description": "Pick one option from a list that unfolds out of the field around your current choice, with a liquid marker. A real select underneath.",
+      "dependencies": [],
+      "registryDependencies": [
+        "https://uipeak.io/r/tokens.json"
+      ],
+      "files": [
+        {
+          "path": "components/select/select.css",
+          "type": "registry:file",
+          "target": "components/ux/select/select.css"
+        },
+        {
+          "path": "components/select/select.js",
+          "type": "registry:file",
+          "target": "components/ux/select/select.js"
+        },
+        {
+          "path": "components/select/select.d.ts",
+          "type": "registry:file",
+          "target": "components/ux/select/select.d.ts"
+        },
+        {
+          "path": "components/select/Select.tsx",
+          "type": "registry:file",
+          "target": "components/ux/select/Select.tsx"
+        }
+      ]
+    },
+    {
+      "$schema": "https://ui.shadcn.com/schema/registry-item.json",
       "name": "switch",
       "type": "registry:component",
       "title": "Switch",
