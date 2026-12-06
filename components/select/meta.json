@@ -1,0 +1,19 @@
+{
+  "name": "select",
+  "version": "0.1.0",
+  "status": "standard",
+  "title": "Dropdown Select",
+  "category": "Forms",
+  "description": "Pick one option from a list that unfolds out of the field around your current choice, with a liquid marker. A real select underneath.",
+  "files": [
+    "select.css",
+    "select.js",
+    "select.d.ts",
+    "Select.tsx"
+  ],
+  "react": "Select",
+  "needs": [
+    "tokens"
+  ],
+  "dependencies": []
+}
