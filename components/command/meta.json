@@ -1,0 +1,19 @@
+{
+  "name": "command",
+  "version": "0.1.0",
+  "status": "standard",
+  "title": "Search Command Menu",
+  "category": "Navigation",
+  "description": "A ⌘K search panel that filters as you type, with a liquid marker that follows the results. A real dialog of normal links and buttons.",
+  "files": [
+    "command.css",
+    "command.js",
+    "command.d.ts",
+    "CommandMenu.tsx"
+  ],
+  "react": "CommandMenu",
+  "needs": [
+    "tokens"
+  ],
+  "dependencies": []
+}
