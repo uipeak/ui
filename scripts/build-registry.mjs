@@ -57,3 +57,15 @@ write("registry", {
   items: items.map(({ files, ...rest }) => ({ ...rest, files: files.map(({ content, ...f }) => f) })),
 });
 console.log(`Built ${items.length} registry items for ${base}`);
+
+// The tokens for blocks pasted into other websites (Copy code on free components).
+// Same colours as tokens.css, but nothing is set on the page itself: each block carries its own data-theme.
+const tokensCss = readFileSync(join(root, "components/tokens.css"), "utf8");
+const embedTokens = tokensCss
+  .replace(':root, [data-theme="light"] {', '[data-theme="light"] {')
+  .replace(/@media \(prefers-color-scheme: dark\) \{\n  :root:not\(\[data-theme="light"\]\) \{[\s\S]*?\n  \}\n\}\n/, "");
+if (embedTokens.includes(":root") || embedTokens.includes("prefers-color-scheme")) throw new Error("tokens.css changed shape: update the embed tokens step");
+writeFileSync(join(root, "components/tokens.embed.css"),
+  "/* UI Peak tokens for pasted blocks (made from tokens.css). Nothing here touches the rest of the page:\n" +
+  "   every block carries data-theme=\"light\" or data-theme=\"dark\", and the colours live on that block. */\n" + embedTokens);
+console.log("Built components/tokens.embed.css");
