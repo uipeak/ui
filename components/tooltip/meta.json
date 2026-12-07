@@ -1,0 +1,19 @@
+{
+  "name": "tooltip",
+  "version": "0.1.0",
+  "status": "standard",
+  "title": "Tooltip",
+  "category": "Overlays",
+  "description": "A short label that grows out of the element you point at and glides between neighbours. Add data-tip to any element.",
+  "files": [
+    "tooltip.css",
+    "tooltip.js",
+    "tooltip.d.ts",
+    "Tooltips.tsx"
+  ],
+  "react": "Tooltips",
+  "needs": [
+    "tokens"
+  ],
+  "dependencies": []
+}
