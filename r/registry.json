@@ -111,6 +111,39 @@
     },
     {
       "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+      "name": "check",
+      "type": "registry:component",
+      "title": "Checkbox and Radio",
+      "description": "Real checkboxes and radios with a tick that draws itself, drag-to-tick, and a radio dot that flows to your new choice.",
+      "dependencies": [],
+      "registryDependencies": [
+        "https://uipeak.io/r/tokens.json"
+      ],
+      "files": [
+        {
+          "path": "components/check/check.css",
+          "type": "registry:file",
+          "target": "components/ux/check/check.css"
+        },
+        {
+          "path": "components/check/check.js",
+          "type": "registry:file",
+          "target": "components/ux/check/check.js"
+        },
+        {
+          "path": "components/check/check.d.ts",
+          "type": "registry:file",
+          "target": "components/ux/check/check.d.ts"
+        },
+        {
+          "path": "components/check/Check.tsx",
+          "type": "registry:file",
+          "target": "components/ux/check/Check.tsx"
+        }
+      ]
+    },
+    {
+      "$schema": "https://ui.shadcn.com/schema/registry-item.json",
       "name": "chips",
       "type": "registry:component",
       "title": "Merging Chips",
@@ -140,6 +173,39 @@
           "path": "components/chips/Chips.tsx",
           "type": "registry:file",
           "target": "components/ux/chips/Chips.tsx"
+        }
+      ]
+    },
+    {
+      "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+      "name": "command",
+      "type": "registry:component",
+      "title": "Search Command Menu",
+      "description": "A ⌘K search panel that filters as you type, with a liquid marker that follows the results. A real dialog of normal links and buttons.",
+      "dependencies": [],
+      "registryDependencies": [
+        "https://uipeak.io/r/tokens.json"
+      ],
+      "files": [
+        {
+          "path": "components/command/command.css",
+          "type": "registry:file",
+          "target": "components/ux/command/command.css"
+        },
+        {
+          "path": "components/command/command.js",
+          "type": "registry:file",
+          "target": "components/ux/command/command.js"
+        },
+        {
+          "path": "components/command/command.d.ts",
+          "type": "registry:file",
+          "target": "components/ux/command/command.d.ts"
+        },
+        {
+          "path": "components/command/CommandMenu.tsx",
+          "type": "registry:file",
+          "target": "components/ux/command/CommandMenu.tsx"
         }
       ]
     },
@@ -202,6 +268,39 @@
           "path": "components/magnetic-smear/magnetic-gallery.js",
           "type": "registry:file",
           "target": "components/ux/magnetic-smear/magnetic-gallery.js"
+        }
+      ]
+    },
+    {
+      "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+      "name": "otp",
+      "type": "registry:component",
+      "title": "OTP Code Input",
+      "description": "The boxes for a one-time code, with a liquid ring that slides to the next box. One real input underneath, so autofill and paste work.",
+      "dependencies": [],
+      "registryDependencies": [
+        "https://uipeak.io/r/tokens.json"
+      ],
+      "files": [
+        {
+          "path": "components/otp/otp.css",
+          "type": "registry:file",
+          "target": "components/ux/otp/otp.css"
+        },
+        {
+          "path": "components/otp/otp.js",
+          "type": "registry:file",
+          "target": "components/ux/otp/otp.js"
+        },
+        {
+          "path": "components/otp/otp.d.ts",
+          "type": "registry:file",
+          "target": "components/ux/otp/otp.d.ts"
+        },
+        {
+          "path": "components/otp/OtpInput.tsx",
+          "type": "registry:file",
+          "target": "components/ux/otp/OtpInput.tsx"
         }
       ]
     },
@@ -404,6 +503,39 @@
           "path": "components/switch/Switch.tsx",
           "type": "registry:file",
           "target": "components/ux/switch/Switch.tsx"
+        }
+      ]
+    },
+    {
+      "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+      "name": "tooltip",
+      "type": "registry:component",
+      "title": "Tooltip",
+      "description": "A short label that grows out of the element you point at and glides between neighbours. Add data-tip to any element.",
+      "dependencies": [],
+      "registryDependencies": [
+        "https://uipeak.io/r/tokens.json"
+      ],
+      "files": [
+        {
+          "path": "components/tooltip/tooltip.css",
+          "type": "registry:file",
+          "target": "components/ux/tooltip/tooltip.css"
+        },
+        {
+          "path": "components/tooltip/tooltip.js",
+          "type": "registry:file",
+          "target": "components/ux/tooltip/tooltip.js"
+        },
+        {
+          "path": "components/tooltip/tooltip.d.ts",
+          "type": "registry:file",
+          "target": "components/ux/tooltip/tooltip.d.ts"
+        },
+        {
+          "path": "components/tooltip/Tooltips.tsx",
+          "type": "registry:file",
+          "target": "components/ux/tooltip/Tooltips.tsx"
         }
       ]
     }
