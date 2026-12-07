@@ -1,0 +1,17 @@
+{
+  "name": "liquid-gallery",
+  "version": "0.1.0",
+  "status": "standard",
+  "title": "Liquid Gallery",
+  "category": "Media",
+  "description": "Pictures that pour into each other through an edge of liquid glass, with carried speed, spring settling and a glass drop under the pointer. Drawn with WebGL.",
+  "files": [
+    "liquid-gallery.css",
+    "liquid-gallery.js",
+    "liquid-gallery.d.ts",
+    "LiquidGallery.tsx"
+  ],
+  "needs": [],
+  "dependencies": [],
+  "react": "LiquidGallery"
+}
