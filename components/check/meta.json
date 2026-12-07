@@ -1,0 +1,19 @@
+{
+  "name": "check",
+  "version": "0.1.0",
+  "status": "standard",
+  "title": "Checkbox and Radio",
+  "category": "Forms",
+  "description": "Real checkboxes and radios with a tick that draws itself, drag-to-tick, and a radio dot that flows to your new choice.",
+  "files": [
+    "check.css",
+    "check.js",
+    "check.d.ts",
+    "Check.tsx"
+  ],
+  "react": "Check",
+  "needs": [
+    "tokens"
+  ],
+  "dependencies": []
+}
