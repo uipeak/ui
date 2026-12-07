@@ -33,6 +33,8 @@ const TOKENS = { tab: "Tokens", name: "tokens.css", path: "components/tokens.css
 // Where the library lives once it is on GitHub. Change these two lines after the repository exists.
 const REPO = "uipeak/ui";
 const SITE = "https://uipeak.io";
+// Where the free components' files are served from, for blocks pasted into any website.
+const CDN = "https://uipeak.github.io/ui/";
 
 // Settings every installable asset shares. Each one writes a token, so the same change works in any project.
 const FONTS = [["", "Your site's font"], ['"Manrope", system-ui, sans-serif', "Manrope"], ["system-ui, -apple-system, 'Segoe UI', sans-serif", "System"], ["Georgia, 'Times New Roman', serif", "Serif"], ["ui-monospace, 'SF Mono', Menlo, monospace", "Monospace"]];
@@ -97,6 +99,22 @@ const list = (items) => "<ul>" + items.map((t) => `<li>${t}</li>`).join("") + "<
 const COPY = `<span class="ui-btn__face" data-face="idle">Copy code</span><span class="ui-btn__face" data-face="loading">Copying</span>` +
   `<span class="ui-btn__face" data-face="success"><svg class="ui-btn__icon ui-btn__icon--check" viewBox="0 0 16 16" aria-hidden="true"><path pathLength="1" d="M3.5 8.5l3 3 6-7"/></svg>Copied</span>` +
   `<span class="ui-btn__face" data-face="error">Select it instead</span>`;
+// Where to paste a copied block, for people who build with a site builder rather than code.
+const PASTE = [
+  ["Framer", "Insert, then Embed. Set it to HTML and paste. Make the embed tall enough for anything that opens."],
+  ["Webflow", "Add a Code Embed element, paste, then Save and close."],
+  ["WordPress", "Add a Custom HTML block and paste. WordPress.com needs a plan that allows code."],
+  ["Squarespace", "Add a Code block and paste. It runs on the live site, not in the editor."],
+  ["Shopify", "Customize your theme, Add section, Custom Liquid, then paste."],
+  ["Wix", "Add, Embed code, Embed HTML, then paste. It sits in its own box, so give it room."],
+  ["Your own HTML", "Paste it inside the body, where it should appear."],
+];
+const pasteHelp = (a) => `<button class="paste-help" type="button" popovertarget="paste-${a.id}"><span>Where to paste</span></button>
+      <div class="paste-pop" id="paste-${a.id}" popover>
+        <div class="paste-pop__head"><b>Paste it into any website</b><button class="icon-btn" type="button" popovertarget="paste-${a.id}" popovertargetaction="hide" aria-label="Close"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 4l8 8M12 4l-8 8"/></svg></button></div>
+        <p>Copy code gives you one block. Paste it as it is: it loads everything it needs.</p>
+        <dl>${PASTE.map(([n, t]) => `<dt>${n}</dt><dd>${t}</dd>`).join("")}</dl>
+      </div>`;
 const PANEL = `<svg viewBox="0 0 16 16" aria-hidden="true"><rect x="2" y="3" width="12" height="10" rx="2.5"/><path d="M6.5 3v10"/></svg>`;
 function viewHTML(a) {
   const has = sharedOf(a), bare = BARE.has(a.id);
@@ -109,6 +127,7 @@ function viewHTML(a) {
       <a class="icon-btn play__back" href="#library" aria-label="All components"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M10 3.5L5.5 8l4.5 4.5"/></svg></a>
       <h1 tabindex="-1">${a.name}</h1>
       <button class="tune__reset" type="button" hidden>Reset<b></b></button>
+      ${a.tune?.embed && !UIPeakAccess.premium.has(a.id) ? pasteHelp(a) : ""}
       <button class="ui-btn copy-code" data-variant="filled" data-size="sm" data-state="idle" type="button">${COPY}</button>
     </div>
     <div class="stage"><div class="stage-in">${a.demo}</div></div>
@@ -219,17 +238,22 @@ function mount(a) {
   // Everything the person has changed. The demo and the generated code both read from here.
   const mine = { variant: "filled", accent: "", on: "", font: "", theme: {}, opts: {}, vars: {}, content: {} };
   let copyText = "";   // exactly what Copy code puts on the clipboard, rebuilt on every change
-  // The one-paste block needs the component's own files as text.
-  const parts = {};
-  const embedId = "ux-" + (a.tune?.name || "") + "-" + Math.random().toString(36).slice(2, 6);
+  // The paste-anywhere block: the component's files load from the library's public address,
+  // so the block is short enough for every site builder and works without a code editor.
+  const embedId = "uipeak-" + (a.tune?.name || "") + "-" + Math.random().toString(36).slice(2, 6);
+  const canEmbed = !!a.tune?.embed && !UIPeakAccess.premium.has(a.id);   // free components only
   function embedCode(made) {
-    if (!parts.js) return "Getting the code ready…";
-    const css = (parts.tokens + "\n" + parts.css).replace(/\/\*[\s\S]*?\*\//g, "").replace(/\n\s*\n/g, "\n").trim();
-    const js = parts.js.replace(/\/\*[\s\S]*?\*\//g, "").replace(/^\s*\/\/.*$/gm, "").replace(/^export /gm, "").replace(/\n\s*\n/g, "\n").trim();
+    const name = a.tune.name, url = CDN + "components/";
     const style = Object.entries({ ...themeVars(), ...mine.vars }).map(([k, v]) => `${k}: ${v}`).join("; ");
-    return `<!-- ${a.name}. Paste this whole block where it should appear. Made at ${SITE} -->\n` +
-      made.markup(`id="${embedId}"` + (style ? ` style="${style.replace(/"/g, "'")}"` : "")) +
-      `\n<style>\n${css}\n</style>\n<script>\n(function () {\n${js}\n${made.init(`document.getElementById("${embedId}")`)}\n})();\n</` + `script>`;
+    const theme = stage.dataset.theme || document.body.dataset.theme || "light";
+    const el = `document.getElementById("${embedId}")`;
+    const init = made.init(el);
+    const fn = init.match(/^\s*(\w+)\(/)[1];
+    return `<!-- ${a.name} from UI Peak (${SITE}). Paste this whole block where it should appear. -->\n` +
+      `<link rel="stylesheet" href="${url}tokens.embed.css">\n<link rel="stylesheet" href="${url}${name}/${name}.css">\n` +
+      made.markup(`id="${embedId}" data-theme="${theme}"` + (style ? ` style="${style.replace(/"/g, "'")}"` : "")) +
+      `\n<script type="module">\n  import { ${fn} } from "${url}${name}/${name}.js";\n  ${init}\n</` + `script>\n` +
+      `<!-- Working in a code editor instead? Get the files with: npx github:${REPO} add ${name} --plain -->`;
   }
   const themeVars = () => {
     const out = {};
@@ -253,7 +277,7 @@ function mount(a) {
   function writeCode() {
     if (!a.tune) return usageCode();
     const made = a.tune.code({ variant: mine.variant, size: now.size, shape: now.shape, opts: mine.opts, vars: mine.vars, content: mine.content });
-    if (a.tune.embed) { copyText = embedCode(made); return; }   // one block that works pasted anywhere
+    if (canEmbed && made.markup) { copyText = embedCode(made); return; }   // one block that works pasted anywhere
     const theme = Object.entries({ ...themeVars(), ...mine.vars });
     copyText = `<!-- ${a.name} from UI Peak. Get the files with: npx github:${REPO} add ${a.tune.name} --plain -->\n` +
       (theme.length ? `<style>\n  :root {\n${theme.map(([k, v]) => `    ${k}: ${v};`).join("\n")}\n  }\n</style>\n` : "") +
@@ -424,11 +448,6 @@ function mount(a) {
       a.tune.rebuild(mine.opts, ctx);
       setAccent("");
     });
-    if (a.tune.embed) {
-      const base = `components/${a.tune.name}/${a.tune.name}`;
-      Promise.all(["components/tokens.css", base + ".css", base + ".js"].map((path) => fetch(path).then((r) => r.text())))
-        .then(([tokens, css, js]) => { Object.assign(parts, { tokens, css, js }); writeCode(); });
-    }
     writeCode();
   }
 
@@ -439,6 +458,7 @@ function mount(a) {
   });
   // The one action on the page: copy the code, with every setting as it is now.
   actionButton($(".copy-code", view), async () => {
+    if (a.tune) writeCode();   // picks up the stage's light or dark theme as it is now
     if (!copyText) throw new Error("Nothing to copy yet");
     await navigator.clipboard.writeText(a.copyTweak ? a.copyTweak(copyText) : copyText);
     recordCopy(a.id);   // counted only once the code is really on the clipboard
