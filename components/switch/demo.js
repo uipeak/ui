@@ -47,6 +47,7 @@ const asset = {
     name: "switch",
     plain: ["switch.css", "switch.js"],
     shared: ["liquid.js", "ascii-surface.js"],
+    embed: true,
     content: [{ key: "label", label: "Label", type: "text", def: "Email me product updates", max: 48 }],
     options: [
       { key: "stretch", label: "How far the thumb stretches", min: 0, max: 1.5, step: 0.1, def: 1 },
@@ -91,7 +92,13 @@ export function UpdatesSetting() {
     </Switch>
   );
 }`;
-      return { html, react };
+      // The paste-anywhere version of the same switch.
+      const markup = (extra = "") => `<label ${extra ? extra + " " : ""}class="ui-switch" ${attrs}>
+  <input class="ui-switch__input" type="checkbox" role="switch" name="updates" checked>
+  <span class="ui-switch__track"><span class="ui-switch__thumb"></span></span>
+  <span class="ui-switch__label">${label}</span>
+</label>`;
+      return { html, react, markup, init: (el) => `liquidSwitch(${el}${obj ? `, { ${obj} }` : ""});` };
     },
   },
   preview(el, play) {
