@@ -1,0 +1,19 @@
+{
+  "name": "otp",
+  "version": "0.1.0",
+  "status": "standard",
+  "title": "OTP Code Input",
+  "category": "Forms",
+  "description": "The boxes for a one-time code, with a liquid ring that slides to the next box. One real input underneath, so autofill and paste work.",
+  "files": [
+    "otp.css",
+    "otp.js",
+    "otp.d.ts",
+    "OtpInput.tsx"
+  ],
+  "react": "OtpInput",
+  "needs": [
+    "tokens"
+  ],
+  "dependencies": []
+}
