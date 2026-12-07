@@ -245,6 +245,37 @@
     },
     {
       "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+      "name": "liquid-gallery",
+      "type": "registry:component",
+      "title": "Liquid Gallery",
+      "description": "Pictures that pour into each other through an edge of liquid glass, with carried speed, spring settling and a glass drop under the pointer. Drawn with WebGL.",
+      "dependencies": [],
+      "registryDependencies": [],
+      "files": [
+        {
+          "path": "components/liquid-gallery/liquid-gallery.css",
+          "type": "registry:file",
+          "target": "components/ux/liquid-gallery/liquid-gallery.css"
+        },
+        {
+          "path": "components/liquid-gallery/liquid-gallery.js",
+          "type": "registry:file",
+          "target": "components/ux/liquid-gallery/liquid-gallery.js"
+        },
+        {
+          "path": "components/liquid-gallery/liquid-gallery.d.ts",
+          "type": "registry:file",
+          "target": "components/ux/liquid-gallery/liquid-gallery.d.ts"
+        },
+        {
+          "path": "components/liquid-gallery/LiquidGallery.tsx",
+          "type": "registry:file",
+          "target": "components/ux/liquid-gallery/LiquidGallery.tsx"
+        }
+      ]
+    },
+    {
+      "$schema": "https://ui.shadcn.com/schema/registry-item.json",
       "name": "magnetic-smear",
       "type": "registry:component",
       "title": "Magnetic Smear",
