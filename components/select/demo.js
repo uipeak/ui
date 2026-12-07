@@ -45,6 +45,7 @@ const asset = {
   tune: {
     name: "select",
     plain: ["select.css", "select.js"],
+    embed: true,
     content: [
       { key: "label", label: "Label", type: "text", def: DEF.label, max: 30 },
       { key: "items", label: "Options, one per line. Add a hint after |", type: "area", def: DEF.items, max: 1200 },
@@ -102,7 +103,17 @@ export function ChoicePicker() {
     />
   );
 }`;
-      return { html, react };
+      // The paste-anywhere version: same field, with its own ids so several can sit on one page.
+      const markup = (extra = "") => {
+        const id = ((extra.match(/id="([^"]+)"/) || [])[1] || "choice") + "-field";
+        return `<div ${extra ? extra + " " : ""}class="ui-select" ${attrs}>
+  <label class="ui-select__label" for="${id}">${esc(content.label)}</label>
+  <select class="ui-select__native" id="${id}" name="choice">
+${optionsHTML(items, 0, "    ")}
+  </select>
+</div>`;
+      };
+      return { html, react, markup, init: (el) => `createSelect(${el}.querySelector("select")${obj ? `, { ${obj} }` : ""});` };
     },
   },
   // The card: the list unfolds, the marker moves down, a pick folds it back. Then again from the new choice.
