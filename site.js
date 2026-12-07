@@ -23,9 +23,13 @@ import fireAsset from "./components/fire-cursor/demo.js";
 import glassTabBarAsset from "./components/glass-tab-bar/demo.js";
 import wavePreloaderAsset from "./components/wave-preloader/demo.js";
 import selectAsset from "./components/select/demo.js";
+import otpAsset from "./components/otp/demo.js";
+import checkAsset from "./components/check/demo.js";
+import commandAsset from "./components/command/demo.js";
+import tooltipAsset from "./components/tooltip/demo.js";
 
 // Add each approved asset here. Everything else on the site is built from this list.
-const assets = [actionButtonAsset, segmentedAsset, smartFieldAsset, passwordFieldAsset, tabsAsset, carouselAsset, switchAsset, accordionAsset, rangeAsset, holdAsset, quantityAsset, chipsAsset, dialogAsset, toastAsset, popoverAsset, selectAsset, webLoaderAsset, magneticAsset, fireAsset, glassTabBarAsset, wavePreloaderAsset];
+const assets = [actionButtonAsset, segmentedAsset, smartFieldAsset, passwordFieldAsset, tabsAsset, carouselAsset, switchAsset, accordionAsset, rangeAsset, holdAsset, quantityAsset, chipsAsset, dialogAsset, toastAsset, popoverAsset, selectAsset, otpAsset, checkAsset, commandAsset, tooltipAsset, webLoaderAsset, magneticAsset, fireAsset, glassTabBarAsset, wavePreloaderAsset];
 
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
@@ -248,11 +252,11 @@ function mount(a) {
     const theme = stage.dataset.theme || document.body.dataset.theme || "light";
     const el = `document.getElementById("${embedId}")`;
     const init = made.init(el);
-    const fn = init.match(/^\s*(\w+)\(/)[1];
+    const fns = made.imports || [init.match(/^\s*(\w+)\(/)[1]];   // a component can start with more than one function
     return `<!-- ${a.name} from UI Peak (${SITE}). Paste this whole block where it should appear. -->\n` +
       `<link rel="stylesheet" href="${url}tokens.embed.css">\n<link rel="stylesheet" href="${url}${name}/${name}.css">\n` +
       made.markup(`id="${embedId}" data-theme="${theme}"` + (style ? ` style="${style.replace(/"/g, "'")}"` : "")) +
-      `\n<script type="module">\n  import { ${fn} } from "${url}${name}/${name}.js";\n  ${init}\n</` + `script>\n` +
+      `\n<script type="module">\n  import { ${fns.join(", ")} } from "${url}${name}/${name}.js";\n  ${init}\n</` + `script>\n` +
       `<!-- Working in a code editor instead? Get the files with: npx github:${REPO} add ${name} --plain -->`;
   }
   const themeVars = () => {
