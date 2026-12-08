@@ -1,5 +1,6 @@
 /* Liquid Glass Carousel: cards slide behind two smooth bodies of liquid glass. In the middle they are clear;
-   at the sides the glass bends them softly. Without the script it is a plain row you can swipe. */
+   at the sides the glass bends them softly. Without the script it is a plain row you can swipe.
+   For a dark page, put data-theme="dark" on the row or on anything around it: the light on the lens adapts. */
 .ui-lc {
   position: relative; width: 100%; min-width: 0; max-width: 100%; height: var(--ui-lc-h, 440px); isolation: isolate; container-type: inline-size; font-family: inherit;
   -webkit-tap-highlight-color: transparent;
