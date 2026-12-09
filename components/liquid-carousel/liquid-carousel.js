@@ -1,4 +1,4 @@
-const fe={reach:.32,stretch:.7,flare:.6,frost:1,split:1,shine:1,burn:0,liquid:1,float:1,drift:0,bounce:.3,onChange:null},he=`#version 300 es
+const fe={reach:.32,stretch:.7,flare:.6,frost:1,split:1,shine:0,burn:0,liquid:1,float:1,drift:0,bounce:.3,onChange:null},he=`#version 300 es
 in vec2 aPos; uniform vec2 uRes; uniform vec4 uRect; out vec2 vP;
 void main(){ vP = (aPos - .5) * uRect.zw; vec2 p = uRect.xy + vP; gl_Position = vec4(p.x / uRes.x * 2. - 1., 1. - p.y / uRes.y * 2., 0., 1.); }`,me=`#version 300 es
 precision highp float;
