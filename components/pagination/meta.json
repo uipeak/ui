@@ -1,0 +1,12 @@
+{
+  "name": "pagination",
+  "version": "0.1.0",
+  "status": "standard",
+  "title": "Pagination",
+  "category": "Navigation",
+  "description": "Page numbers with a marker that flows between pages like liquid. The row keeps the same number of slots, so the arrows never move.",
+  "files": ["pagination.css", "pagination.js", "pagination.d.ts", "Pagination.tsx"],
+  "react": "Pagination",
+  "needs": ["tokens"],
+  "dependencies": []
+}

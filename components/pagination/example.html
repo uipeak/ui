@@ -1,0 +1,13 @@
+<nav class="ui-pages" data-variant="filled" aria-label="Pages" data-total="12" data-page="1"></nav>
+
+<!-- For bare numbers with a ring: data-variant="bordered". Sizes: data-size="sm" or "lg". -->
+
+<script type="module">
+  import { pagination } from "./pagination.js";
+
+  // Draws the numbers and arrows, and moves the marker.
+  pagination(document.querySelector(".ui-pages"), {
+    onChange: (page) => console.log("Show page", page),
+    // For real links instead of buttons:  href: (page) => `/blog?page=${page}`,
+  });
+</script>

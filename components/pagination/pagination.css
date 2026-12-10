@@ -1,0 +1,67 @@
+/* ---------- Pagination ----------
+   Page numbers with one marker that flows from the old page to the new one like a drop of liquid:
+   its front edge leaves first and its back edge catches up. The row keeps the same number of slots,
+   so the arrows never move under the pointer. */
+.ui-pages {
+  --ui-pg-h: var(--ui-h-md);
+  --ui-pg-w: 36px;
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  max-width: 100%;
+  color: var(--ui-ink);
+  font: 600 14px/1 var(--ui-font);
+  font-variant-numeric: tabular-nums;
+  isolation: isolate;
+  -webkit-tap-highlight-color: transparent;
+}
+.ui-pages[data-size="sm"] { --ui-pg-h: var(--ui-h-sm); --ui-pg-w: 30px; font-size: 13px; }
+.ui-pages[data-size="lg"] { --ui-pg-h: var(--ui-h-lg); --ui-pg-w: 44px; font-size: 15px; }
+.ui-pages__list { display: flex; gap: 2px; margin: 0; padding: 0; list-style: none; }
+.ui-pages :is(button, a) {
+  display: grid;
+  place-items: center;
+  width: var(--ui-pg-w);
+  height: var(--ui-pg-h);
+  padding: 0;
+  border: 0;
+  border-radius: var(--ui-r);
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-decoration: none;
+  cursor: pointer;
+  touch-action: manipulation;
+  transition: color var(--ui-base) var(--ui-ease), opacity var(--ui-base) var(--ui-ease), scale var(--ui-fast) var(--ui-ease);
+}
+.ui-pages :is(button, a):focus-visible { outline: 2px solid var(--ui-focus); outline-offset: -3px; }
+.ui-pages :is(button, a):active { scale: .9; }
+.ui-pages :is(button, a):not([aria-current]):hover { color: var(--ui-ink-2); }
+.ui-pages [aria-disabled="true"] { opacity: .3; cursor: default; scale: 1; }
+.ui-pages__arrow svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.ui-pages__gap { display: grid; place-items: center; width: var(--ui-pg-w); height: var(--ui-pg-h); color: var(--ui-ink-2); user-select: none; }
+
+/* The marker, moved by the script. A circle for pills, a rounded square otherwise. */
+.ui-pages__mark {
+  position: absolute;
+  z-index: -1;
+  left: 0;
+  top: calc((var(--ui-pg-h) - var(--ui-pg-w)) / 2);
+  width: var(--w, var(--ui-pg-w));
+  height: var(--ui-pg-w);
+  border-radius: var(--ui-r);
+  translate: var(--x, 0px) 0;
+  pointer-events: none;
+}
+.ui-pages[data-variant="filled"] .ui-pages__mark { background: var(--ui-accent); }
+.ui-pages[data-variant="filled"][data-live] [aria-current] { color: var(--ui-on-accent); }
+.ui-pages[data-variant="bordered"] .ui-pages__mark { box-shadow: inset 0 0 0 calc(var(--ui-border) + .5px) var(--ui-ink); }
+/* Filled sits on a floating white bar; Bordered is bare numbers with a ring. */
+.ui-pages[data-variant="filled"] { padding: 0 4px; border-radius: var(--ui-r); background: var(--ui-fill); box-shadow: var(--ui-shadow); }
+
+/* Without the script the current page is marked directly. */
+.ui-pages:not([data-live])[data-variant="filled"] [aria-current] { background: var(--ui-accent); color: var(--ui-on-accent); height: var(--ui-pg-w); }
+.ui-pages:not([data-live])[data-variant="bordered"] [aria-current] { box-shadow: inset 0 0 0 calc(var(--ui-border) + .5px) var(--ui-ink); height: var(--ui-pg-w); }
+
+@media (prefers-reduced-motion: reduce) { .ui-pages :is(button, a) { transition: none; } .ui-pages :is(button, a):active { scale: 1; } }
