@@ -1,0 +1,12 @@
+{
+  "name": "copy",
+  "version": "0.1.0",
+  "status": "standard",
+  "title": "Copy Button",
+  "category": "Actions",
+  "description": "A copy-to-clipboard button: a drop of ink spreads from the press, the icon becomes a tick that draws itself, then it resets.",
+  "files": ["copy.css", "copy.js", "copy.d.ts", "CopyButton.tsx"],
+  "react": "CopyButton",
+  "needs": ["tokens"],
+  "dependencies": []
+}

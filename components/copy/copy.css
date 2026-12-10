@@ -1,0 +1,89 @@
+/* ---------- Copy Button ----------
+   Press it and the text is on the clipboard. A drop of ink spreads from where you pressed,
+   the icon turns into a tick that draws itself, and the label says so. Then it resets.
+   The button keeps one width the whole time, so nothing beside it moves. */
+.ui-copy {
+  --ui-copy-h: var(--ui-h-md);
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  height: var(--ui-copy-h);
+  padding: 0 18px 0 14px;
+  border: 0;
+  border-radius: var(--ui-r);
+  font: 600 15px/1 var(--ui-font);
+  white-space: nowrap;
+  cursor: pointer;
+  overflow: hidden;
+  isolation: isolate;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+  transition: scale var(--ui-fast) var(--ui-ease), background var(--ui-base) var(--ui-ease);
+}
+.ui-copy[data-size="sm"] { --ui-copy-h: var(--ui-h-sm); padding: 0 14px 0 11px; font-size: 14px; gap: 6px; }
+.ui-copy[data-size="lg"] { --ui-copy-h: var(--ui-h-lg); padding: 0 22px 0 18px; font-size: 16px; }
+.ui-copy[data-variant="filled"] { background: var(--ui-accent); color: var(--ui-on-accent); --ui-copy-ink: color-mix(in srgb, var(--ui-on-accent) 18%, transparent); }
+.ui-copy[data-variant="bordered"] { background: none; color: var(--ui-ink); box-shadow: inset 0 0 0 var(--ui-border) var(--ui-line-strong); --ui-copy-ink: color-mix(in srgb, var(--ui-ink) 10%, transparent); }
+.ui-copy:active { scale: .96; }
+.ui-copy:focus-visible { outline: 2px solid var(--ui-focus); outline-offset: 3px; }
+/* Icon only: a round button. Give it an aria-label. */
+.ui-copy[data-icon-only] { width: var(--ui-copy-h); padding: 0; }
+.ui-copy[data-icon-only] .ui-copy__label { display: none; }
+
+/* The drop of ink that spreads from the press. */
+.ui-copy::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  left: var(--x, 50%);
+  top: var(--y, 50%);
+  width: 20px;
+  height: 20px;
+  margin: -10px;
+  border-radius: 50%;
+  background: var(--ui-copy-ink);
+  scale: 0;
+  opacity: 0;
+}
+.ui-copy[data-state="done"]::before { animation: ui-copy-drop 700ms var(--ui-ease); }
+@keyframes ui-copy-drop { 0% { scale: 0; opacity: 1; } 60% { opacity: 1; } 100% { scale: var(--ui-copy-reach, 14); opacity: 0; } }
+
+/* Icon: two sheets that slide together, then a tick. */
+.ui-copy__icon { display: grid; place-items: center; width: 18px; height: 18px; flex: none; }
+.ui-copy__icon svg { grid-area: 1 / 1; width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; overflow: visible; }
+.ui-copy__sheet { transition: translate var(--ui-base) var(--ui-ease), opacity var(--ui-base) var(--ui-ease); }
+.ui-copy__tick { stroke-width: 2; stroke-dasharray: 1; stroke-dashoffset: 1; opacity: 0; transition: stroke-dashoffset var(--ui-slow) var(--ui-ease), opacity var(--ui-fast) var(--ui-ease); }
+.ui-copy[data-state="done"] .ui-copy__sheet--back { translate: -2.5px -2.5px; opacity: 0; }
+.ui-copy[data-state="done"] .ui-copy__sheet--front { opacity: 0; }
+.ui-copy[data-state="done"] .ui-copy__tick { stroke-dashoffset: 0; opacity: 1; transition-delay: 90ms; }
+
+/* Labels are stacked in one cell, so the widest one sets the width. */
+.ui-copy__label { display: grid; justify-items: start; }
+.ui-copy__label > span { grid-area: 1 / 1; transition: translate var(--ui-slow) var(--ui-spring), opacity var(--ui-base) var(--ui-ease); }
+.ui-copy__label > span:not(:first-child) { translate: 0 90%; opacity: 0; }
+.ui-copy[data-state="done"] .ui-copy__label > :first-child, .ui-copy[data-state="error"] .ui-copy__label > :first-child { translate: 0 -90%; opacity: 0; }
+.ui-copy[data-state="done"] .ui-copy__label > [data-face="done"], .ui-copy[data-state="error"] .ui-copy__label > [data-face="error"] { translate: 0 0; opacity: 1; }
+
+/* A line of text with a copy button at its end: an install command, a link, a code. */
+.ui-copy-line {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  max-width: 100%;
+  min-height: calc(var(--ui-h-md) + 8px);
+  padding: 4px 4px 4px 18px;
+  border-radius: var(--ui-r);
+  color: var(--ui-ink);
+  font: 500 14px/1.2 ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+}
+.ui-copy-line[data-variant="filled"] { background: var(--ui-fill); box-shadow: var(--ui-shadow); }
+.ui-copy-line[data-variant="bordered"] { box-shadow: inset 0 0 0 var(--ui-border) var(--ui-line-strong); }
+.ui-copy-line > :first-child { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font: inherit; }
+
+@media (prefers-reduced-motion: reduce) {
+  .ui-copy, .ui-copy * { transition-duration: 1ms !important; }
+  .ui-copy[data-state="done"]::before { animation: none; }
+  .ui-copy:active { scale: 1; }
+}

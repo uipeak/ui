@@ -1,0 +1,14 @@
+<!-- A button that copies its own text -->
+<button class="ui-copy" data-variant="filled" type="button" data-copy="hello@example.com">Copy email</button>
+
+<!-- A line of text with a copy button at its end -->
+<div class="ui-copy-line" data-variant="filled">
+  <code id="install">npm install your-package</code>
+  <button class="ui-copy" data-variant="bordered" data-size="sm" data-icon-only type="button" aria-label="Copy the command" data-copy-from="#install"></button>
+</div>
+
+<script type="module">
+  import { copyButton } from "./copy.js";
+
+  document.querySelectorAll(".ui-copy").forEach((button) => copyButton(button));
+</script>
