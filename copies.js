@@ -53,6 +53,41 @@ export async function loadCopies() {
   } catch { return null; }
 }
 
+// Copies and likes in one request: { copies: {...}, likes: {...} | null }. likes is null when the counter does not keep them yet.
+export async function loadCounts() {
+  const { countUrl } = await config();
+  if (!countUrl) return null;
+  try {
+    const r = await fetch(url(countUrl, { a: "copies" }), { cache: "no-store" });
+    const d = r.ok ? await r.json() : null;
+    if (!d || !d.copies || typeof d.copies !== "object") return null;
+    return { copies: d.copies, likes: d.likes && typeof d.likes === "object" ? d.likes : null };
+  } catch { return null; }
+}
+
+// Likes. A browser's like for a component is counted once; LIKE_SENT remembers which ones the counter has taken,
+// so liking, unliking and liking again never adds two.
+const LIKE_SENT = "uipeak:like-counted";
+export const likeCounted = (id) => read(LIKE_SENT, []).includes(id);
+// Tell the counter about a like (on = true) or its removal. Resolves to true once the counter has taken it.
+export async function sendLike(id, on) {
+  if (!/^[a-z0-9-]{2,40}$/.test(id)) return false;
+  const sent = new Set(read(LIKE_SENT, []));
+  if (sent.has(id) === on) return false;
+  const { countUrl } = await config();
+  if (!countUrl) return false;
+  try {
+    const r = await fetch(url(countUrl, { a: on ? "like" : "unlike", id, v: visitor() }), { cache: "no-store" });
+    const d = r.ok ? await r.json() : null;
+    if (!d || d.ok !== true) return false;                           // an older counter, or over a limit: try again another time
+    const now = new Set(read(LIKE_SENT, []));
+    on ? now.add(id) : now.delete(id);
+    write(LIKE_SENT, [...now]);
+    return true;
+  } catch { return false; }
+}
+export async function likeMinimum() { const c = await config(); return Number(c.likeMinimum) > 0 ? Number(c.likeMinimum) : 1; }
+
 export async function copyMinimum() { const c = await config(); return Number(c.copyMinimum) > 0 ? Number(c.copyMinimum) : 1; }
 
 // 7 -> "7", 1234 -> "1.2K", 12500 -> "12.5K", 1_500_000 -> "1.5M"

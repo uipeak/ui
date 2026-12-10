@@ -3,7 +3,7 @@
 //   ?embed=page#<id>    one component page: preview, controls, Copy code
 // Without ?embed the library works as before.
 import { UIPeakAccess } from "./access.js";
-import { loadCopies, copyMinimum, short } from "./copies.js";
+import { loadCounts, copyMinimum, likeMinimum, sendLike, likeCounted, short } from "./copies.js";
 
 const mode = new URLSearchParams(location.search).get("embed");
 const $ = (s, r = document) => r.querySelector(s);
@@ -15,8 +15,8 @@ const free = (id, long) => Object.assign(document.createElement("span"), { class
 const freeNow = (id) => !!(UIPeakAccess.freeNow && UIPeakAccess.freeNow(id));
 
 // Like and share on each card.
-// Likes are remembered in this browser. Every like, unlike and share is also reported to the website
-// ("uipeak:track"), which can store it privately. Nothing is counted or shown publicly.
+// Likes are remembered in this browser and counted once per browser (see copies.js); the total shows under the
+// component's name, next to its copy count. Every like, unlike and share is also reported to the website ("uipeak:track").
 const SITE = "https://uipeak.io";
 const LIKED = "uipeak:liked";
 const liked = new Set((() => { try { return JSON.parse(localStorage.getItem(LIKED) || "[]"); } catch { return []; } })());
@@ -43,6 +43,7 @@ function actions(card, item) {
     like.setAttribute("aria-pressed", String(on));
     if (on) { like.classList.remove("pop"); void like.offsetWidth; like.classList.add("pop"); }
     tell("track", { event: on ? "like" : "unlike", id: item.id });
+    likeChanged(item.id, on);
   });
   share.addEventListener("click", async () => {
     const url = shareUrl(item.id), title = `${item.name} · UI Peak`;
@@ -56,43 +57,72 @@ function actions(card, item) {
   $(".asset-prev", card).append(box);
 }
 
-// How many times each component has been copied, as a quiet line under its name.
+// Copies and likes, as a quiet line under the component's name: "1.2K copies  ♥ 87 likes".
 // The numbers are real (see copies.js) and refresh every two minutes while the grid is on screen.
-// A component below the minimum in waitlist.json shows no line yet, rather than a small number.
+// A number below its minimum in waitlist.json is not shown yet, rather than shown small.
 const COPY_ICON = `<svg viewBox="0 0 16 16" aria-hidden="true"><rect x="5.25" y="5.25" width="8" height="8" rx="2"/><path d="M10.75 5.25V4.5a1.75 1.75 0 0 0-1.75-1.75H4.5A1.75 1.75 0 0 0 2.75 4.5V9a1.75 1.75 0 0 0 1.75 1.75h.75"/></svg>`;
+const LIKE_ICON = `<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 13.4S2.9 10.4 2.9 6.6A2.9 2.9 0 0 1 8 4.8a2.9 2.9 0 0 1 5.1 1.8c0 3.8-5.1 6.8-5.1 6.8Z"/></svg>`;
 const copyLines = new Map();   // kept apart from the items, which are posted to the website and must stay plain data
+let known = null, repaint = () => {};
 function copiesLine(card, item) {
   const line = document.createElement("p");
   line.className = "asset-copies";
   line.dataset.empty = "";
-  line.innerHTML = `${COPY_ICON}<span></span>`;
+  line.innerHTML = `<span class="stat stat--copies" hidden>${COPY_ICON}<span></span></span><span class="stat stat--likes" hidden>${LIKE_ICON}<span></span></span>`;
   $(".asset-body", card).after(line);
   copyLines.set(item.id, line);
 }
+// Someone pressed a heart: show it at once, then tell the counter.
+async function likeChanged(id, on) {
+  repaint();
+  if (!known || !known.likes) return;                                // the counter does not keep likes yet
+  if (await sendLike(id, on)) { known.likes[id] = Math.max(0, (Number(known.likes[id]) || 0) + (on ? 1 : -1)); repaint(); }
+}
 async function showCopies(items) {
-  const min = await copyMinimum();
+  const [minCopies, minLikes] = await Promise.all([copyMinimum(), likeMinimum()]);
   const calm = matchMedia("(prefers-reduced-motion: reduce)");
-  let timer = 0;
-  const paint = (copies) => {
-    // Once any card shows a count, every card keeps the line's space, so names stay level across a row.
-    document.documentElement.toggleAttribute("data-copies", items.some((i) => (Number(copies[i.id]) || 0) >= min));
-    for (const item of items) {
-      const n = Math.max(0, Math.floor(Number(copies[item.id]) || 0)), line = copyLines.get(item.id), text = $("span", line);
-      if (n < min) { line.dataset.empty = ""; continue; }
-      const label = `${short(n)} ${n === 1 ? "copy" : "copies"}`;
-      if (text.textContent === label) continue;
-      const first = "empty" in line.dataset;
+  let timer = 0, synced = false;
+  // This browser's own like shows straight away, before the counter has confirmed it.
+  const likesOf = (id) => Math.max(0, Math.floor(Number(known.likes[id]) || 0) + (liked.has(id) ? 1 : 0) - (likeCounted(id) ? 1 : 0));
+  function put(line, sel, n, min, one, many, said) {
+    const box = $(sel, line), text = $("span", box);
+    if (n < min) { box.hidden = true; return false; }
+    const label = `${short(n)} ${n === 1 ? one : many}`;
+    const first = box.hidden;
+    box.hidden = false;
+    if (text.textContent !== label) {
       text.textContent = label;
-      delete line.dataset.empty;
-      line.title = `Code copied ${n.toLocaleString("en-US")} ${n === 1 ? "time" : "times"}`;
-      line.setAttribute("aria-label", line.title);
-      if (!first && !calm.matches) { line.classList.remove("tick"); void line.offsetWidth; line.classList.add("tick"); }
+      box.title = said(n); box.setAttribute("aria-label", box.title);
+      if (!first && !calm.matches) { box.classList.remove("tick"); void box.offsetWidth; box.classList.add("tick"); }
     }
+    return true;
+  }
+  repaint = () => {
+    if (!known) return;
+    let any = false;
+    for (const item of items) {
+      const line = copyLines.get(item.id), copies = Math.max(0, Math.floor(Number(known.copies[item.id]) || 0));
+      const a = put(line, ".stat--copies", copies, minCopies, "copy", "copies", (n) => `Code copied ${n.toLocaleString("en-US")} ${n === 1 ? "time" : "times"}`);
+      const b = known.likes ? put(line, ".stat--likes", likesOf(item.id), minLikes, "like", "likes", (n) => `Liked ${n.toLocaleString("en-US")} ${n === 1 ? "time" : "times"}`) : false;
+      line.toggleAttribute("data-empty", !(a || b));
+      any = any || a || b;
+    }
+    // Once any card shows a number, every card keeps the line's space, so names stay level across a row.
+    document.documentElement.toggleAttribute("data-copies", any);
     tell("height", { height: Math.ceil($("#view-library").getBoundingClientRect().height) });
   };
   const load = async () => {
     clearTimeout(timer);
-    if (!document.hidden) { const copies = await loadCopies(); if (copies) paint(copies); }
+    if (!document.hidden) {
+      const counts = await loadCounts();
+      if (counts) {
+        known = counts; repaint();
+        if (counts.likes && !synced) {                               // hearts pressed before likes were counted: count them now
+          synced = true;
+          for (const id of [...liked].filter((i) => items.some((x) => x.id === i) && !likeCounted(i)).slice(0, 12)) await likeChanged(id, true);
+        }
+      }
+    }
     timer = setTimeout(load, 120000);
   };
   addEventListener("visibilitychange", () => { if (!document.hidden) load(); });
