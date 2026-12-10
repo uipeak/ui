@@ -29,9 +29,14 @@ import commandAsset from "./components/command/demo.js";
 import tooltipAsset from "./components/tooltip/demo.js";
 import liquidGalleryAsset from "./components/liquid-gallery/demo.js";
 import liquidCarouselAsset from "./components/liquid-carousel/demo.js";
+import ratingAsset from "./components/rating/demo.js";
+import paginationAsset from "./components/pagination/demo.js";
+import progressAsset from "./components/progress/demo.js";
+import copyAsset from "./components/copy/demo.js";
+import tagsAsset from "./components/tags/demo.js";
 
 // Add each approved asset here. Everything else on the site is built from this list.
-const assets = [actionButtonAsset, segmentedAsset, smartFieldAsset, passwordFieldAsset, tabsAsset, carouselAsset, switchAsset, accordionAsset, rangeAsset, holdAsset, quantityAsset, chipsAsset, dialogAsset, toastAsset, popoverAsset, selectAsset, otpAsset, checkAsset, commandAsset, tooltipAsset, webLoaderAsset, magneticAsset, fireAsset, glassTabBarAsset, wavePreloaderAsset, liquidGalleryAsset, liquidCarouselAsset];
+const assets = [actionButtonAsset, segmentedAsset, smartFieldAsset, passwordFieldAsset, tabsAsset, carouselAsset, switchAsset, accordionAsset, rangeAsset, holdAsset, quantityAsset, chipsAsset, dialogAsset, toastAsset, popoverAsset, selectAsset, otpAsset, checkAsset, commandAsset, tooltipAsset, webLoaderAsset, magneticAsset, fireAsset, glassTabBarAsset, wavePreloaderAsset, liquidGalleryAsset, liquidCarouselAsset, ratingAsset, paginationAsset, progressAsset, copyAsset, tagsAsset];
 
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
@@ -89,6 +94,8 @@ const SHARED = {
   "magnetic-smear": [],
   "glass-tab-bar": [],                                          // has its own glass and motion settings
   "wave-preloader": [],                                         // has its own style, paper and motion settings
+  "star-rating": SHARED_ALL.filter((k) => k !== "shape" && k !== "speed"),   // stars have one shape; the fill is a spring
+  "pagination": SHARED_ALL.filter((k) => k !== "speed"),          // the marker moves on springs
   "liquid-carousel": [],                                        // has its own lens and motion settings
   "liquid-gallery": [],                                         // has its own glass, motion and picture settings
 };
