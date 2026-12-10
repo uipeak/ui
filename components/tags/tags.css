@@ -1,0 +1,76 @@
+/* ---------- Tag Input ----------
+   Type a word and press Enter or a comma: it becomes a tag that pops into place.
+   It starts life as one ordinary text field holding "Design, Motion", so it works without the script. */
+.ui-tags {
+  --ui-tags-h: var(--ui-h-md);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  width: 100%;
+  min-height: var(--ui-tags-h);
+  padding: 5px 6px;
+  border-radius: min(var(--ui-r), calc(var(--ui-tags-h) / 2));
+  color: var(--ui-ink);
+  font: 500 15px/1.2 var(--ui-font);
+  cursor: text;
+  transition: box-shadow var(--ui-base) var(--ui-ease), background var(--ui-base) var(--ui-ease);
+}
+.ui-tags[data-size="sm"] { --ui-tags-h: var(--ui-h-sm); padding: 4px 5px; font-size: 14px; gap: 5px; }
+.ui-tags[data-size="lg"] { --ui-tags-h: var(--ui-h-lg); padding: 6px 8px; font-size: 16px; }
+.ui-tags[data-variant="filled"] { background: var(--ui-fill); box-shadow: var(--ui-shadow); }
+.ui-tags[data-variant="bordered"] { box-shadow: inset 0 0 0 var(--ui-border) var(--ui-line-strong); }
+.ui-tags[data-variant="filled"]:focus-within { background: var(--ui-fill); box-shadow: var(--ui-shadow), 0 0 0 2px var(--ui-focus); }
+.ui-tags[data-variant="bordered"]:focus-within { box-shadow: inset 0 0 0 calc(var(--ui-border) + 1px) var(--ui-ink); }
+
+.ui-tags__input {
+  flex: 1 1 90px;
+  min-width: 90px;
+  height: calc(var(--ui-tags-h) - 12px);
+  padding: 0 8px;
+  border: 0;
+  outline: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+}
+.ui-tags__input::placeholder { color: var(--ui-ink-2); }
+.ui-tags[data-full] .ui-tags__input::placeholder { color: transparent; }
+
+.ui-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  max-width: 100%;
+  height: calc(var(--ui-tags-h) - 12px);
+  padding: 0 4px 0 12px;
+  border-radius: var(--ui-r);
+  white-space: nowrap;
+  overflow: hidden;
+  transform-origin: left center;
+}
+.ui-tags[data-variant="filled"] .ui-tag { background: var(--ui-accent); color: var(--ui-on-accent); }
+.ui-tags[data-variant="bordered"] .ui-tag { box-shadow: inset 0 0 0 var(--ui-border) var(--ui-ink); }
+.ui-tag > span { overflow: hidden; text-overflow: ellipsis; }
+.ui-tag button {
+  position: relative;
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 22px;
+  height: 22px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: none;
+  color: inherit;
+  opacity: .65;
+  cursor: pointer;
+  transition: opacity var(--ui-fast) var(--ui-ease), background var(--ui-fast) var(--ui-ease);
+}
+.ui-tag button::after { content: ""; position: absolute; inset: -9px -6px; }   /* a bigger tap area */
+.ui-tag button:hover { opacity: 1; background: color-mix(in srgb, currentColor 16%, transparent); }
+.ui-tag button:focus-visible { opacity: 1; outline: 2px solid currentColor; outline-offset: -2px; }
+.ui-tag svg { width: 10px; height: 10px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; }
+/* Backspace on an empty field marks the last tag first; a second press removes it. */
+.ui-tag[data-armed] { outline: 2px solid var(--ui-focus); outline-offset: 2px; }

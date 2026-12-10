@@ -1,0 +1,15 @@
+<label for="skills">Skills</label>
+<div class="ui-tags" data-variant="filled">
+  <input type="text" id="skills" name="skills" value="Design, Motion" placeholder="Add a tag" autocomplete="off" enterkeyhint="done">
+</div>
+
+<!-- For outlined tags: data-variant="bordered". Sizes: data-size="sm" or "lg". -->
+
+<script type="module">
+  import { tagInput } from "./tags.js";
+
+  // Turns the words into tags. Your form still receives "Design,Motion" under the same name.
+  tagInput(document.querySelector(".ui-tags"), {
+    onChange: (values) => console.log(values),
+  });
+</script>

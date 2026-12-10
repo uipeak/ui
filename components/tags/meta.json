@@ -1,0 +1,12 @@
+{
+  "name": "tags",
+  "version": "0.1.0",
+  "status": "standard",
+  "title": "Tag Input",
+  "category": "Forms",
+  "description": "Type a word and press Enter or a comma to make a tag that pops into place. One ordinary text field underneath, so forms still work.",
+  "files": ["tags.css", "tags.js", "tags.d.ts", "TagInput.tsx"],
+  "react": "TagInput",
+  "needs": ["tokens"],
+  "dependencies": []
+}
