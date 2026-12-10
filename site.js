@@ -34,9 +34,10 @@ import paginationAsset from "./components/pagination/demo.js";
 import progressAsset from "./components/progress/demo.js";
 import copyAsset from "./components/copy/demo.js";
 import tagsAsset from "./components/tags/demo.js";
+import inkThemeAsset from "./components/ink-theme/demo.js";
 
 // Add each approved asset here. Everything else on the site is built from this list.
-const assets = [actionButtonAsset, segmentedAsset, smartFieldAsset, passwordFieldAsset, tabsAsset, carouselAsset, switchAsset, accordionAsset, rangeAsset, holdAsset, quantityAsset, chipsAsset, dialogAsset, toastAsset, popoverAsset, selectAsset, otpAsset, checkAsset, commandAsset, tooltipAsset, webLoaderAsset, magneticAsset, fireAsset, glassTabBarAsset, wavePreloaderAsset, liquidGalleryAsset, liquidCarouselAsset, ratingAsset, paginationAsset, progressAsset, copyAsset, tagsAsset];
+const assets = [actionButtonAsset, segmentedAsset, smartFieldAsset, passwordFieldAsset, tabsAsset, carouselAsset, switchAsset, accordionAsset, rangeAsset, holdAsset, quantityAsset, chipsAsset, dialogAsset, toastAsset, popoverAsset, selectAsset, otpAsset, checkAsset, commandAsset, tooltipAsset, webLoaderAsset, magneticAsset, fireAsset, glassTabBarAsset, wavePreloaderAsset, liquidGalleryAsset, liquidCarouselAsset, ratingAsset, paginationAsset, progressAsset, copyAsset, tagsAsset, inkThemeAsset];
 
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
@@ -85,6 +86,7 @@ const cardCtl = (key, label, options) =>
 // copied code. A component not listed here takes them all; [] means none.
 const SHARED_ALL = ["variant", "shape", "size", "r", "h", "border", "speed", "colour", "font"];
 const SHARED = {
+  "ink-theme": [],
   "action-button": SHARED_ALL.filter((k) => k !== "border"),   // the button draws its own outline
   "range-slider": SHARED_ALL.filter((k) => k !== "speed"),     // its motion is physics, not timed
   "toast": SHARED_ALL.filter((k) => k !== "shape" && k !== "size"),
@@ -481,7 +483,7 @@ function mount(a) {
 }
 
 // Order on the page: these first, then the other Pro components, then the free ones.
-const FIRST = ["liquid-carousel", "liquid-gallery", "wave-preloader", "magnetic-smear", "fire-cursor", "web-loader", "glass-tab-bar"];
+const FIRST = ["ink-theme", "liquid-carousel", "liquid-gallery", "wave-preloader", "magnetic-smear", "fire-cursor", "web-loader", "glass-tab-bar"];
 const isPro = (a) => UIPeakAccess.premium.has(a.id);
 const rest = assets.filter((a) => !FIRST.includes(a.id));
 [...FIRST.map((id) => assets.find((a) => a.id === id)).filter(Boolean), ...rest.filter(isPro), ...rest.filter((a) => !isPro(a))].forEach(mount);
