@@ -1,0 +1,23 @@
+<!-- The bar -->
+<div class="ui-progress" data-variant="filled" role="progressbar" aria-label="Uploading photos" aria-valuemin="0" aria-valuemax="100" aria-valuenow="40" style="--v:40">
+  <div class="ui-progress__track"><div class="ui-progress__bar"></div></div>
+  <span class="ui-progress__num">40%</span>
+</div>
+
+<!-- The steps -->
+<ol class="ui-steps" data-variant="filled" aria-label="Checkout" data-step="2">
+  <li data-state="done">Cart</li>
+  <li data-state="now">Address</li>
+  <li>Payment</li>
+  <li>Done</li>
+</ol>
+
+<script type="module">
+  import { progress, steps } from "./progress.js";
+
+  const bar = progress(document.querySelector(".ui-progress"));
+  bar.set(75);          // 0 to 100. bar.set(null) when you do not know how long it will take
+
+  const flow = steps(document.querySelector(".ui-steps"));
+  flow.next();          // or flow.set(3), flow.prev()
+</script>

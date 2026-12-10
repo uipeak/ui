@@ -1,0 +1,116 @@
+/* ---------- Progress Bar and Steps ----------
+   Two small pieces. The bar fills on a spring, so it moves like liquid in a tube instead of jumping,
+   and turns into a tick when it is full. The steps show where someone is in a short process:
+   the line fills first, then the next dot lights up. Both read correctly without the script. */
+
+/* ----- The bar ----- */
+.ui-progress {
+  --ui-pr-h: 8px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  min-width: 0;
+  color: var(--ui-ink);
+  font: 600 14px/1 var(--ui-font);
+  font-variant-numeric: tabular-nums;
+}
+.ui-progress[data-size="sm"] { --ui-pr-h: 5px; font-size: 13px; }
+.ui-progress[data-size="lg"] { --ui-pr-h: 12px; font-size: 15px; }
+.ui-progress__track { position: relative; flex: 1; min-width: 0; height: var(--ui-pr-h); border-radius: var(--ui-r); overflow: hidden; }
+.ui-progress[data-variant="filled"] .ui-progress__track { background: color-mix(in srgb, var(--ui-ink) 11%, transparent); }
+.ui-progress[data-variant="bordered"] .ui-progress__track { height: calc(var(--ui-pr-h) + 6px); padding: 3px; box-shadow: inset 0 0 0 var(--ui-border) var(--ui-line-strong); }
+.ui-progress__bar {
+  position: relative;
+  width: clamp(0%, var(--v, 0) * 1%, 100%);
+  min-width: var(--ui-pr-h);
+  height: 100%;
+  border-radius: var(--ui-r);
+  background: var(--ui-accent);
+  overflow: hidden;
+}
+.ui-progress[style*="--v:0;"] .ui-progress__bar, .ui-progress[data-empty] .ui-progress__bar { min-width: 0; }
+/* A soft light at the front of the liquid while it is moving. */
+.ui-progress__bar::after {
+  content: "";
+  position: absolute;
+  inset: 0 0 0 auto;
+  width: calc(10px + var(--sp, 0) * 60px);
+  background: linear-gradient(90deg, transparent, color-mix(in srgb, var(--ui-on-accent) 45%, transparent));
+  opacity: min(1, var(--sp, 0) * 5);
+}
+.ui-progress__num { flex: none; display: grid; place-items: center; min-width: 4ch; text-align: right; justify-items: end; }
+.ui-progress__num > * { grid-area: 1 / 1; transition: opacity var(--ui-base) var(--ui-ease), scale var(--ui-slow) var(--ui-spring); }
+.ui-progress__num svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; opacity: 0; scale: .4; }
+.ui-progress__num path { stroke-dasharray: 1; stroke-dashoffset: 1; transition: stroke-dashoffset var(--ui-slow) var(--ui-ease) 80ms; }
+.ui-progress[data-done] .ui-progress__num span { opacity: 0; scale: .6; }
+.ui-progress[data-done] .ui-progress__num svg { opacity: 1; scale: 1; }
+.ui-progress[data-done] .ui-progress__num path { stroke-dashoffset: 0; }
+/* Not known how long it will take: a piece of the bar slides along. */
+.ui-progress[data-busy] .ui-progress__bar { width: 38%; animation: ui-progress-slide 1.25s var(--ui-ease) infinite alternate; }
+.ui-progress[data-busy] .ui-progress__num { display: none; }
+@keyframes ui-progress-slide { from { translate: -20% 0; } to { translate: 185% 0; } }
+
+/* ----- The steps ----- */
+.ui-steps {
+  --ui-st-d: 28px;
+  display: flex;
+  width: 100%;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  counter-reset: ui-step;
+  color: var(--ui-ink);
+  font: 500 14px/1.3 var(--ui-font);
+}
+.ui-steps[data-size="sm"] { --ui-st-d: 22px; font-size: 13px; }
+.ui-steps[data-size="lg"] { --ui-st-d: 34px; font-size: 15px; }
+.ui-steps > li { position: relative; flex: 1 1 0; min-width: 0; display: grid; justify-items: center; gap: 8px; padding: 0 4px; text-align: center; counter-increment: ui-step; color: var(--ui-ink-2); transition: color var(--ui-base) var(--ui-ease); }
+.ui-steps > li[data-state="now"], .ui-steps > li[data-state="done"] { color: var(--ui-ink); }
+/* The line to the next step. It fills from the left when this step is done. */
+.ui-steps > li:not(:last-child)::after {
+  content: "";
+  position: absolute;
+  top: calc(var(--ui-st-d) / 2 - 1px);
+  left: calc(50% + var(--ui-st-d) / 2 + 6px);
+  width: calc(100% - var(--ui-st-d) - 12px);
+  height: 2px;
+  border-radius: 2px;
+  background: linear-gradient(var(--ui-accent), var(--ui-accent)) left / 0% 100% no-repeat, var(--ui-line);
+  transition: background-size var(--ui-slow) var(--ui-ease);
+}
+.ui-steps > li[data-state="done"]:not(:last-child)::after { background-size: 100% 100%, auto; }
+/* The dot. Before the script it is drawn here; the script swaps in a dot with a tick that draws itself. */
+.ui-steps > li:not(:has(.ui-steps__dot))::before, .ui-steps__dot {
+  display: grid;
+  place-items: center;
+  width: var(--ui-st-d);
+  height: var(--ui-st-d);
+  border-radius: var(--ui-r);
+  font: 600 calc(var(--ui-st-d) * .46) / 1 var(--ui-font);
+  font-variant-numeric: tabular-nums;
+  color: var(--ui-ink-2);
+  transition: background var(--ui-base) var(--ui-ease) var(--ui-st-wait, 0ms), color var(--ui-base) var(--ui-ease) var(--ui-st-wait, 0ms), box-shadow var(--ui-base) var(--ui-ease) var(--ui-st-wait, 0ms), scale var(--ui-slow) var(--ui-spring) var(--ui-st-wait, 0ms);
+}
+.ui-steps > li:not(:has(.ui-steps__dot))::before { content: counter(ui-step); }
+.ui-steps > li[data-state="done"]:not(:has(.ui-steps__dot))::before { content: "✓"; }
+.ui-steps[data-variant="filled"] > li::before, .ui-steps[data-variant="filled"] .ui-steps__dot { background: color-mix(in srgb, var(--ui-ink) 11%, transparent); }
+.ui-steps[data-variant="bordered"] > li::before, .ui-steps[data-variant="bordered"] .ui-steps__dot { box-shadow: inset 0 0 0 var(--ui-border) var(--ui-line-strong); }
+.ui-steps > li:is([data-state="now"], [data-state="done"])::before,
+.ui-steps > li:is([data-state="now"], [data-state="done"]) .ui-steps__dot { background: var(--ui-accent); color: var(--ui-on-accent); box-shadow: none; }
+.ui-steps[data-variant="bordered"] > li[data-state="now"]::before,
+.ui-steps[data-variant="bordered"] > li[data-state="now"] .ui-steps__dot { background: none; color: var(--ui-ink); box-shadow: inset 0 0 0 calc(var(--ui-border) + 1px) var(--ui-ink); }
+.ui-steps > li[data-state="now"] .ui-steps__dot { scale: 1.12; }
+.ui-steps[data-live] > li[data-state="now"] { --ui-st-wait: 260ms; }   /* the dot waits for the line to arrive */
+.ui-steps__dot > * { grid-area: 1 / 1; transition: opacity var(--ui-fast) var(--ui-ease); }
+.ui-steps__dot svg { width: 58%; height: 58%; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; opacity: 0; }
+.ui-steps__dot path { stroke-dasharray: 1; stroke-dashoffset: 1; transition: stroke-dashoffset var(--ui-slow) var(--ui-ease); }
+.ui-steps > li[data-state="done"] .ui-steps__dot span { opacity: 0; }
+.ui-steps > li[data-state="done"] .ui-steps__dot svg { opacity: 1; }
+.ui-steps > li[data-state="done"] .ui-steps__dot path { stroke-dashoffset: 0; }
+.ui-steps__label { max-width: 100%; overflow-wrap: break-word; }
+
+@media (prefers-reduced-motion: reduce) {
+  .ui-progress[data-busy] .ui-progress__bar { animation-duration: 3s; }
+  .ui-steps *, .ui-steps > li::after, .ui-steps > li::before, .ui-progress__num * { transition-duration: 1ms !important; transition-delay: 0ms !important; }
+}

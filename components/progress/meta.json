@@ -1,0 +1,12 @@
+{
+  "name": "progress",
+  "version": "0.1.0",
+  "status": "standard",
+  "title": "Progress Bar and Steps",
+  "category": "Feedback",
+  "description": "A bar that fills like liquid and turns into a tick, and a row of steps whose line fills before the next dot lights up.",
+  "files": ["progress.css", "progress.js", "progress.d.ts", "Progress.tsx"],
+  "react": "Progress",
+  "needs": ["tokens"],
+  "dependencies": []
+}
