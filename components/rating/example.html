@@ -1,0 +1,19 @@
+<fieldset class="ui-rate" data-variant="filled">
+  <legend class="ui-sr">Rate this recipe</legend>
+  <label><input type="radio" name="rating" value="1"><span class="ui-sr">1 star</span></label>
+  <label><input type="radio" name="rating" value="2"><span class="ui-sr">2 stars</span></label>
+  <label><input type="radio" name="rating" value="3"><span class="ui-sr">3 stars</span></label>
+  <label><input type="radio" name="rating" value="4" checked><span class="ui-sr">4 stars</span></label>
+  <label><input type="radio" name="rating" value="5"><span class="ui-sr">5 stars</span></label>
+</fieldset>
+
+<!-- For line stars: data-variant="bordered". Sizes: data-size="sm" or "lg". -->
+
+<script type="module">
+  import { rating } from "./rating.js";
+
+  // Draws the stars and adds the liquid fill. The radios keep the value for your form.
+  rating(document.querySelector(".ui-rate"), {
+    onChange: (value) => console.log("Rated", value),
+  });
+</script>

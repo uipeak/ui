@@ -1,0 +1,12 @@
+{
+  "name": "rating",
+  "version": "0.1.0",
+  "status": "standard",
+  "title": "Star Rating",
+  "category": "Forms",
+  "description": "Stars that fill like liquid as you point along them and bounce in turn when you choose. Real radio buttons underneath.",
+  "files": ["rating.css", "rating.js", "rating.d.ts", "Rating.tsx"],
+  "react": "Rating",
+  "needs": ["tokens"],
+  "dependencies": []
+}

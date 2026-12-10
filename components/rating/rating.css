@@ -1,0 +1,39 @@
+/* ---------- Star Rating ----------
+   Real radio buttons underneath, so it works in a form, with the keyboard and without the script.
+   With the script the stars fill like liquid: the level flows from star to star and settles. */
+.ui-rate {
+  --ui-rate-s: 28px;
+  display: inline-flex;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  color: var(--ui-accent);
+  -webkit-tap-highlight-color: transparent;
+}
+.ui-rate[data-size="sm"] { --ui-rate-s: 22px; }
+.ui-rate[data-size="lg"] { --ui-rate-s: 36px; }
+.ui-rate label {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: calc(var(--ui-rate-s) + 10px);
+  height: max(44px, var(--ui-rate-s) + 12px);   /* a full tap area */
+  border-radius: 10px;
+  cursor: pointer;
+}
+.ui-rate input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
+.ui-rate label:has(input:focus-visible) { outline: 2px solid var(--ui-focus); outline-offset: -2px; }
+.ui-rate svg { width: var(--ui-rate-s); height: var(--ui-rate-s); overflow: visible; pointer-events: none; }
+.ui-rate path { stroke-linejoin: round; stroke-width: 1.6; vector-effect: non-scaling-stroke; }
+
+/* The empty star. Filled: a soft solid shape. Bordered: a line. */
+.ui-rate[data-variant="filled"] .ui-rate__off { fill: color-mix(in srgb, var(--ui-ink) 13%, transparent); stroke: color-mix(in srgb, var(--ui-ink) 13%, transparent); }
+.ui-rate[data-variant="bordered"] .ui-rate__off { fill: none; stroke: var(--ui-line-strong); stroke-width: calc(var(--ui-border) + .4px); }
+/* The full star, shown from the left up to the level --f (0 to 1). */
+.ui-rate__on { fill: currentColor; stroke: currentColor; clip-path: inset(-10% calc((1 - var(--f, 0)) * 100%) -10% -10%); }
+
+/* Without the script: every star up to the chosen one is full. */
+.ui-rate:not([data-live]) label:has(input:checked),
+.ui-rate:not([data-live]) label:has(~ label input:checked) { --f: 1; }
+.ui-rate[data-readonly] { pointer-events: none; }
