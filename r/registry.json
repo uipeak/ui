@@ -181,7 +181,7 @@
       "name": "command",
       "type": "registry:component",
       "title": "Search Command Menu",
-      "description": "A ⌘K search panel that filters as you type, with a liquid marker that follows the results. A real dialog of normal links and buttons.",
+      "description": "A \u2318K search panel that filters as you type, with a liquid marker that follows the results. A real dialog of normal links and buttons.",
       "dependencies": [],
       "registryDependencies": [
         "https://uipeak.io/r/tokens.json"
@@ -567,6 +567,171 @@
           "path": "components/tooltip/Tooltips.tsx",
           "type": "registry:file",
           "target": "components/ux/tooltip/Tooltips.tsx"
+        }
+      ]
+    },
+    {
+      "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+      "name": "rating",
+      "type": "registry:component",
+      "title": "Star Rating",
+      "description": "Stars that fill like liquid as you point along them and bounce in turn when you choose. Real radio buttons underneath.",
+      "dependencies": [],
+      "registryDependencies": [
+        "https://uipeak.io/r/tokens.json"
+      ],
+      "files": [
+        {
+          "path": "components/rating/rating.css",
+          "type": "registry:file",
+          "target": "components/ux/rating/rating.css"
+        },
+        {
+          "path": "components/rating/rating.js",
+          "type": "registry:file",
+          "target": "components/ux/rating/rating.js"
+        },
+        {
+          "path": "components/rating/rating.d.ts",
+          "type": "registry:file",
+          "target": "components/ux/rating/rating.d.ts"
+        },
+        {
+          "path": "components/rating/Rating.tsx",
+          "type": "registry:file",
+          "target": "components/ux/rating/Rating.tsx"
+        }
+      ]
+    },
+    {
+      "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+      "name": "pagination",
+      "type": "registry:component",
+      "title": "Pagination",
+      "description": "Page numbers with a marker that flows between pages like liquid. The row keeps the same number of slots, so the arrows never move.",
+      "dependencies": [],
+      "registryDependencies": [
+        "https://uipeak.io/r/tokens.json"
+      ],
+      "files": [
+        {
+          "path": "components/pagination/pagination.css",
+          "type": "registry:file",
+          "target": "components/ux/pagination/pagination.css"
+        },
+        {
+          "path": "components/pagination/pagination.js",
+          "type": "registry:file",
+          "target": "components/ux/pagination/pagination.js"
+        },
+        {
+          "path": "components/pagination/pagination.d.ts",
+          "type": "registry:file",
+          "target": "components/ux/pagination/pagination.d.ts"
+        },
+        {
+          "path": "components/pagination/Pagination.tsx",
+          "type": "registry:file",
+          "target": "components/ux/pagination/Pagination.tsx"
+        }
+      ]
+    },
+    {
+      "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+      "name": "progress",
+      "type": "registry:component",
+      "title": "Progress Bar and Steps",
+      "description": "A bar that fills like liquid and turns into a tick, and a row of steps whose line fills before the next dot lights up.",
+      "dependencies": [],
+      "registryDependencies": [
+        "https://uipeak.io/r/tokens.json"
+      ],
+      "files": [
+        {
+          "path": "components/progress/progress.css",
+          "type": "registry:file",
+          "target": "components/ux/progress/progress.css"
+        },
+        {
+          "path": "components/progress/progress.js",
+          "type": "registry:file",
+          "target": "components/ux/progress/progress.js"
+        },
+        {
+          "path": "components/progress/progress.d.ts",
+          "type": "registry:file",
+          "target": "components/ux/progress/progress.d.ts"
+        },
+        {
+          "path": "components/progress/Progress.tsx",
+          "type": "registry:file",
+          "target": "components/ux/progress/Progress.tsx"
+        }
+      ]
+    },
+    {
+      "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+      "name": "copy",
+      "type": "registry:component",
+      "title": "Copy Button",
+      "description": "A copy-to-clipboard button: a drop of ink spreads from the press, the icon becomes a tick that draws itself, then it resets.",
+      "dependencies": [],
+      "registryDependencies": [
+        "https://uipeak.io/r/tokens.json"
+      ],
+      "files": [
+        {
+          "path": "components/copy/copy.css",
+          "type": "registry:file",
+          "target": "components/ux/copy/copy.css"
+        },
+        {
+          "path": "components/copy/copy.js",
+          "type": "registry:file",
+          "target": "components/ux/copy/copy.js"
+        },
+        {
+          "path": "components/copy/copy.d.ts",
+          "type": "registry:file",
+          "target": "components/ux/copy/copy.d.ts"
+        },
+        {
+          "path": "components/copy/CopyButton.tsx",
+          "type": "registry:file",
+          "target": "components/ux/copy/CopyButton.tsx"
+        }
+      ]
+    },
+    {
+      "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+      "name": "tags",
+      "type": "registry:component",
+      "title": "Tag Input",
+      "description": "Type a word and press Enter or a comma to make a tag that pops into place. One ordinary text field underneath, so forms still work.",
+      "dependencies": [],
+      "registryDependencies": [
+        "https://uipeak.io/r/tokens.json"
+      ],
+      "files": [
+        {
+          "path": "components/tags/tags.css",
+          "type": "registry:file",
+          "target": "components/ux/tags/tags.css"
+        },
+        {
+          "path": "components/tags/tags.js",
+          "type": "registry:file",
+          "target": "components/ux/tags/tags.js"
+        },
+        {
+          "path": "components/tags/tags.d.ts",
+          "type": "registry:file",
+          "target": "components/ux/tags/tags.d.ts"
+        },
+        {
+          "path": "components/tags/TagInput.tsx",
+          "type": "registry:file",
+          "target": "components/ux/tags/TagInput.tsx"
         }
       ]
     }
