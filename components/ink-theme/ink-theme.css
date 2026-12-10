@@ -1,0 +1,49 @@
+/* Ink Theme Switch. The button is a drop that fills with ink in dark mode. */
+.ui-ink {
+  --ui-ink-size: var(--ui-h-md, 44px);
+  appearance: none; -webkit-appearance: none; box-sizing: border-box; position: relative;
+  display: inline-grid; grid-auto-flow: column; align-items: center; justify-content: center; gap: 8px;
+  min-width: var(--ui-ink-size); height: var(--ui-ink-size); margin: 0; padding: 0 calc(var(--ui-ink-size) * .3);
+  border: 0; border-radius: 999px; font: 500 14px/1 var(--ui-font, inherit); letter-spacing: -.01em;
+  color: var(--ui-ink, #1D1D1F); background: var(--ui-fill, #fff); box-shadow: var(--ui-shadow, 0 0 0 1px rgb(0 0 0 / .08));
+  cursor: pointer; touch-action: manipulation; -webkit-tap-highlight-color: transparent; user-select: none;
+  transition: scale 420ms var(--ui-spring, cubic-bezier(.2, .7, .2, 1)), background-color 220ms;
+}
+.ui-ink:empty { padding: 0; width: var(--ui-ink-size); }
+.ui-ink:hover { background: var(--ui-fill-2, #f4f4f5); }
+.ui-ink:active { scale: .92; transition-duration: 120ms; }
+.ui-ink:focus-visible { outline: 2px solid var(--ui-focus, currentColor); outline-offset: 3px; }
+
+/* The drop: an outline, and the ink inside it that rises and falls. */
+.ui-ink::before, .ui-ink::after {
+  content: ""; grid-area: 1 / 1; width: 20px; height: 20px; justify-self: center; background: currentColor;
+  -webkit-mask: var(--m) center / contain no-repeat; mask: var(--m) center / contain no-repeat;
+  rotate: calc(var(--ui-ink-turn, 0) * 360deg); transition: rotate 900ms var(--ui-spring, cubic-bezier(.2, .7, .2, 1));
+}
+.ui-ink:not(:empty)::before, .ui-ink:not(:empty)::after { grid-area: 1 / 1; }
+.ui-ink:not(:empty) > * { grid-column: 2; }
+.ui-ink::before { --m: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 2.8C12 2.8 5.2 10.3 5.2 14.6a6.8 6.8 0 0 0 13.6 0C18.8 10.3 12 2.8 12 2.8Z' fill='none' stroke='%23000' stroke-width='1.7' stroke-linejoin='round'/%3E%3C/svg%3E"); }
+.ui-ink::after {
+  --m: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 2.8C12 2.8 5.2 10.3 5.2 14.6a6.8 6.8 0 0 0 13.6 0C18.8 10.3 12 2.8 12 2.8Z'/%3E%3C/svg%3E");
+  background: linear-gradient(currentColor 0 0) bottom / 100% 0% no-repeat;
+  transition: rotate 900ms var(--ui-spring, cubic-bezier(.2, .7, .2, 1)), background-size 520ms cubic-bezier(.3, 0, .2, 1);
+}
+.ui-ink[aria-pressed="true"]::after { background-size: 100% 100%; }
+/* A squash and a stretch as the drop lets go. */
+.ui-ink--plop { animation: ui-ink-plop 620ms var(--ui-ease, cubic-bezier(.2, .7, .2, 1)); }
+@keyframes ui-ink-plop { 0% { transform: scale(1); } 22% { transform: scale(1.16, .84); } 50% { transform: scale(.93, 1.1); } 76% { transform: scale(1.03, .98); } 100% { transform: scale(1); } }
+
+/* While the ink runs: the old page stays put underneath, the new one is revealed through the liquid edge. */
+html.ui-ink-run::view-transition-old(root), html.ui-ink-run::view-transition-new(root),
+html.ui-ink-run::view-transition-old(ui-ink-target), html.ui-ink-run::view-transition-new(ui-ink-target),
+html.ui-ink-run::view-transition-new(ui-ink-fx) { animation: none; mix-blend-mode: normal; opacity: 1; }
+html.ui-ink-run::view-transition-group(ui-ink-fx) { animation: none; }
+html.ui-ink-run::view-transition-image-pair(root), html.ui-ink-run::view-transition-image-pair(ui-ink-target) { isolation: auto; }
+/* The page underneath stays live: a second press turns the ink round. */
+html.ui-ink-run::view-transition { pointer-events: none; }
+.ui-ink-fx { position: fixed; z-index: 2147483647; pointer-events: none; view-transition-name: ui-ink-fx; }
+
+@media (prefers-reduced-motion: reduce) {
+  .ui-ink, .ui-ink::before, .ui-ink::after { transition-duration: 1ms; }
+  .ui-ink--plop { animation: none; }
+}
