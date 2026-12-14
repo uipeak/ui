@@ -1,0 +1,27 @@
+/* Dither Upload. The bar is a real file input; the canvas reaches past it so particles can live round the edge. */
+.ui-du {
+  position: relative; isolation: isolate; box-sizing: border-box; display: flex; align-items: center; justify-content: space-between; gap: 14px;
+  width: var(--ui-du-w, min(460px, 100%)); height: var(--ui-du-h, 60px); padding: 0 calc(var(--ui-du-h, 60px) * .42);
+  border-radius: var(--ui-du-r, 999px); background: var(--ui-fill, #fff); box-shadow: var(--ui-shadow, 0 0 0 1px rgb(0 0 0 / .08));
+  color: var(--ui-ink, #1D1D1F); font: 500 15px/1 var(--ui-font, inherit); letter-spacing: -.01em; text-align: left;
+  -webkit-tap-highlight-color: transparent; user-select: none; -webkit-user-select: none;
+  transition: scale 420ms var(--ui-spring, cubic-bezier(.2, .7, .2, 1));
+}
+.ui-du:active { scale: .985; }
+.ui-du[data-state="over"] { scale: 1.03; }
+.ui-du:has(input:focus-visible) { outline: 2px solid var(--ui-focus, currentColor); outline-offset: 5px; }
+.ui-du input[type="file"] { position: absolute; inset: 0; z-index: 2; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; border-radius: inherit; font-size: 0; }
+.ui-du input[type="file"]:disabled { cursor: progress; }
+.ui-du__fx { position: absolute; z-index: 0; inset: -64px; width: calc(100% + 128px); height: calc(100% + 128px); pointer-events: none; }
+/* Words stay readable on the colour: a soft halo in the bar's own colour sits behind every letter. */
+.ui-du__text, .ui-du__pct {
+  position: relative; z-index: 1; pointer-events: none; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; padding: 6px 0;
+  --h: var(--ui-du-halo, var(--ui-surface, #fff));
+  text-shadow: 0 0 2px var(--h), 0 0 3px var(--h), 0 0 5px var(--h), 0 0 8px var(--h), 0 0 12px var(--h), 0 0 16px var(--h);
+}
+.ui-du__text { min-width: 0; flex: 1 1 auto; }
+.ui-du__pct { flex: none; font-variant-numeric: tabular-nums; font-weight: 600; }
+.ui-du__pct:empty { display: none; }
+.ui-du[data-state="idle"] .ui-du__text, .ui-du[data-state="over"] .ui-du__text { text-align: center; }
+.ui-du__say { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+@media (prefers-reduced-motion: reduce) { .ui-du { transition-duration: 1ms; } }
