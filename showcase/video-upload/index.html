@@ -35,7 +35,8 @@ button { font: inherit; color: inherit; }
 .steps span.on { color: var(--ui-ink); background: color-mix(in srgb, currentColor 7%, transparent); } .steps span.on i { background: var(--ui-ink); color: var(--ui-surface, #fff); }
 .steps span.ok i { background: var(--ui-ink); color: var(--ui-surface, #fff); }
 .body { display: grid; align-content: end; justify-items: center; gap: 18px; padding: 0 24px 30px; min-height: 0; }
-.ui-vu { --ui-vu-w: min(540px, 100%); --ui-vu-h: 64px; --ui-vu-drop-w: min(540px, 100%); --ui-vu-drop-h: 214px; font-size: 16px; }
+/* The drop zone takes the room the window really has: the window's height, less its header, steps, bar, status line and footer. It can never reach the steps row. */
+.ui-vu { --ui-vu-w: min(540px, 100%); --ui-vu-h: 64px; --ui-vu-drop-w: min(540px, 100%); --ui-vu-drop-h: clamp(84px, calc(min(624px, 100vh - var(--edge, 40px)) - var(--chrome, 400px)), 214px); font-size: 16px; }
 .ui-vu__drop { gap: 9px; border-radius: 26px; } .ui-vu__drop b { font-size: 18px; letter-spacing: -.02em; } .ui-vu__drop span { font-size: 14px; }
 .ui-vu__drop svg { width: 34px; height: 34px; margin-bottom: 6px; }
 .ui-vu__card { border-radius: 24px; border-width: 5px; }
@@ -43,7 +44,7 @@ button { font: inherit; color: inherit; }
 .ui-vu__text, .ui-vu__pct { display: none; }
 .ready { position: absolute; left: 50%; bottom: calc(100% + 34px); translate: -50% 14px; width: max-content; max-width: 100%; display: grid; justify-items: center; gap: 8px; text-align: center; opacity: 0; scale: .92; pointer-events: none; transition: translate .7s var(--ui-spring), scale .7s var(--ui-spring), opacity .3s; }
 .ready.on { translate: -50% 0; scale: 1; opacity: 1; transition-delay: .55s; }
-.ready i { width: 58px; height: 58px; border-radius: 50%; background: var(--ui-ink); color: var(--ui-surface, #fff); display: grid; place-items: center; margin-bottom: 8px; }
+.ready i { width: clamp(40px, 9vh, 58px); height: clamp(40px, 9vh, 58px); border-radius: 50%; background: var(--ui-ink); color: var(--ui-surface, #fff); display: grid; place-items: center; margin-bottom: 8px; }
 .ready b { font-size: 24px; font-weight: 700; letter-spacing: -.03em; } .ready span { font-size: 14px; color: var(--ui-ink-2); font-weight: 500; }
 .status { height: 20px; font-size: 13px; font-weight: 500; color: var(--ui-ink-2); display: flex; gap: 6px; align-items: center; font-variant-numeric: tabular-nums; }
 .status button { appearance: none; border: 0; background: none; padding: 0; cursor: pointer; color: var(--ui-ink); font-weight: 600; text-decoration: underline; text-underline-offset: 3px; }
@@ -55,7 +56,7 @@ button { font: inherit; color: inherit; }
 .btn:focus-visible, .icon:focus-visible, .status button:focus-visible { outline: 2px solid var(--ui-ink); outline-offset: 3px; }
 .toast { position: absolute; left: 50%; bottom: 92px; translate: -50% 12px; opacity: 0; padding: 12px 18px; border-radius: 14px; background: var(--ui-ink); color: var(--ui-surface, #fff); font-size: 13px; font-weight: 600; pointer-events: none; transition: translate .5s var(--ui-spring), opacity .25s; z-index: 6; white-space: nowrap; }
 .toast.on { translate: -50% 0; opacity: 1; }
-@media (max-width: 760px) { .dialog { border-radius: 24px; } .steps span:not(.on) { display: none; } .foot p { display: none; } .foot { justify-content: flex-end; } .ui-vu { --ui-vu-drop-h: 190px; font-size: 14px; } }
+@media (max-width: 760px) { .dialog { border-radius: 24px; } .steps span:not(.on) { display: none; } .foot p { display: none; } .foot { justify-content: flex-end; } .ui-vu { font-size: 14px; } }
 /* On a large screen, such as a 1920 × 1080 recording, the whole window grows so it fills the frame. */
 @media (min-width: 1700px) and (min-height: 940px) {
   .dialog { width: 1240px; height: 816px; border-radius: 38px; }
@@ -68,8 +69,12 @@ button { font: inherit; color: inherit; }
   .ready b { font-size: 32px; } .ready span { font-size: 17px; } .ready i { width: 74px; height: 74px; } .ready i svg { width: 32px; height: 32px; }
   .toast { font-size: 16px; padding: 15px 22px; bottom: 116px; }
 }
-@media (max-height: 690px) { .ui-vu { --ui-vu-drop-h: 172px; } }
-@media (max-height: 560px) { .ui-vu { --ui-vu-drop-h: 140px; } }
+/* A short window: everything round the bar tightens, so the drop zone and the finished message still fit. */
+@media (max-height: 560px) {
+  .dialog { --chrome: 344px; --edge: 24px; height: calc(100vh - 24px); } .head { padding-top: 12px; padding-bottom: 8px; } .steps { padding-bottom: 10px; } .steps span { padding-top: 5px; padding-bottom: 5px; }
+  .body { gap: 10px; padding-bottom: 16px; } .foot { padding-top: 9px; padding-bottom: 10px; } .foot p { font-size: 11px; line-height: 1.4; } .btn { height: 40px; }
+  .ready { gap: 3px; bottom: calc(100% + 22px); } .ready i { margin-bottom: 4px; } .ready b { font-size: 19px; } .ready span { display: none; }
+}
 @media (prefers-reduced-motion: reduce) { * { transition-duration: 1ms !important; } }
 </style>
 </head>
@@ -120,10 +125,14 @@ function pretend(bytes, progress) {
   });
 }
 const bar = videoUpload($(".ui-vu"), {
-  previewHeight: innerHeight < 690 ? 158 : innerWidth >= 1700 && innerHeight >= 940 ? 264 : 196, particles: 1500, spread: 1.1,   // a shallower preview when the window is short
+  previewHeight: 196, particles: 1500, spread: 1.1,
   upload: (file, progress) => { began_(file.name); return pretend(file.size || 3e7, progress); },
   onDone: finished,
 });
+// The preview takes the drop zone's place, so it takes its height too, whatever the window size.
+const zone = $(".ui-vu__drop"), fit = () => bar.set({ previewHeight: Math.max(80, Math.round(zone.offsetHeight * 0.92)) });
+fit(); addEventListener("resize", fit);
+if (q.has("frame")) document.body.style.background = "transparent";   // shown inside another page: let that page's background through
 function began_(name) { ready.classList.remove("on"); title.textContent = name.replace(/\.[^.]+$/, "") || name; next.disabled = true; step.classList.remove("ok"); }
 function finished() { status.textContent = `Upload complete · ${mb(size)} MB. Next, add the details.`; next.disabled = false; ready.classList.add("on"); step.classList.add("ok"); step.firstElementChild.textContent = "✓"; }
 function reset() { clearTimeout(timer); bar.reset(); ready.classList.remove("on"); title.textContent = "Upload a video"; next.disabled = true; step.classList.remove("ok"); step.firstElementChild.textContent = "1"; idle(); }
