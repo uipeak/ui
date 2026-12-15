@@ -37,9 +37,10 @@ import tagsAsset from "./components/tags/demo.js";
 import inkThemeAsset from "./components/ink-theme/demo.js";
 import ditherUploadAsset from "./components/dither-upload/demo.js";
 import videoUploadAsset from "./components/video-upload/demo.js";
+import uploadScreenAsset from "./components/upload-screen/demo.js";
 
 // Add each approved asset here. Everything else on the site is built from this list.
-const assets = [actionButtonAsset, segmentedAsset, smartFieldAsset, passwordFieldAsset, tabsAsset, carouselAsset, switchAsset, accordionAsset, rangeAsset, holdAsset, quantityAsset, chipsAsset, dialogAsset, toastAsset, popoverAsset, selectAsset, otpAsset, checkAsset, commandAsset, tooltipAsset, webLoaderAsset, magneticAsset, fireAsset, glassTabBarAsset, wavePreloaderAsset, liquidGalleryAsset, liquidCarouselAsset, ratingAsset, paginationAsset, progressAsset, copyAsset, tagsAsset, inkThemeAsset, ditherUploadAsset, videoUploadAsset];
+const assets = [actionButtonAsset, segmentedAsset, smartFieldAsset, passwordFieldAsset, tabsAsset, carouselAsset, switchAsset, accordionAsset, rangeAsset, holdAsset, quantityAsset, chipsAsset, dialogAsset, toastAsset, popoverAsset, selectAsset, otpAsset, checkAsset, commandAsset, tooltipAsset, webLoaderAsset, magneticAsset, fireAsset, glassTabBarAsset, wavePreloaderAsset, liquidGalleryAsset, liquidCarouselAsset, ratingAsset, paginationAsset, progressAsset, copyAsset, tagsAsset, inkThemeAsset, ditherUploadAsset, videoUploadAsset, uploadScreenAsset];
 
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
@@ -91,6 +92,7 @@ const SHARED = {
   "ink-theme": [],
   "dither-upload": [],
   "video-upload": [],
+  "upload-screen": [],
   "action-button": SHARED_ALL.filter((k) => k !== "border"),   // the button draws its own outline
   "range-slider": SHARED_ALL.filter((k) => k !== "speed"),     // its motion is physics, not timed
   "toast": SHARED_ALL.filter((k) => k !== "shape" && k !== "size"),
@@ -109,7 +111,7 @@ const SHARED = {
 const DROP = { "action-button": ["delay", "result"] };
 // Components shown with the preview and Copy code only: no settings panel at all.
 const BARE = new Set(["magnetic-smear"]);
-const LAZY = new Set(["liquid-carousel", "liquid-gallery", "wave-preloader", "magnetic-smear", "web-loader", "dither-upload", "video-upload"]);
+const LAZY = new Set(["liquid-carousel", "liquid-gallery", "wave-preloader", "magnetic-smear", "web-loader", "dither-upload", "video-upload", "upload-screen"]);
 const sharedOf = (a) => new Set(SHARED[a.id] || SHARED_ALL);
 // The ASCII style is switched off everywhere: at these sizes it adds noise, not clarity.
 // Its code stays in the library, so it can come back as its own component later.
@@ -489,7 +491,7 @@ function mount(a) {
 }
 
 // Order on the page: these first, then the other Pro components, then the free ones.
-const FIRST = ["video-upload", "dither-upload", "ink-theme", "liquid-carousel", "liquid-gallery", "wave-preloader", "magnetic-smear", "fire-cursor", "web-loader", "glass-tab-bar"];
+const FIRST = ["upload-screen", "video-upload", "dither-upload", "ink-theme", "liquid-carousel", "liquid-gallery", "wave-preloader", "magnetic-smear", "fire-cursor", "web-loader", "glass-tab-bar"];
 const isPro = (a) => UIPeakAccess.premium.has(a.id);
 const rest = assets.filter((a) => !FIRST.includes(a.id));
 [...FIRST.map((id) => assets.find((a) => a.id === id)).filter(Boolean), ...rest.filter(isPro), ...rest.filter((a) => !isPro(a))].forEach(mount);
