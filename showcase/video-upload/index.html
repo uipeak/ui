@@ -1,0 +1,179 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Video upload concept · UI Peak</title>
+<meta name="description" content="A concept upload screen for a made-up video platform, built round UI Peak's Video Upload component. Nothing is uploaded: your video stays on this page.">
+<meta name="robots" content="noindex">
+<link rel="preload" href="../../brand/fonts/manrope-600.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../../components/tokens.css">
+<link rel="stylesheet" href="../../components/video-upload/video-upload.css">
+<style>
+@font-face { font-family: "Manrope"; font-weight: 400; font-display: swap; src: url(../../brand/fonts/manrope-400.woff2) format("woff2"); }
+@font-face { font-family: "Manrope"; font-weight: 500; font-display: swap; src: url(../../brand/fonts/manrope-500.woff2) format("woff2"); }
+@font-face { font-family: "Manrope"; font-weight: 600; font-display: swap; src: url(../../brand/fonts/manrope-600.woff2) format("woff2"); }
+@font-face { font-family: "Manrope"; font-weight: 700; font-display: swap; src: url(../../brand/fonts/manrope-700.woff2) format("woff2"); }
+* { box-sizing: border-box; }
+html, body { height: 100%; margin: 0; }
+body { font-family: "Manrope", system-ui, sans-serif; background: #f1f1f3; color: #1d1d1f; overflow: hidden; -webkit-font-smoothing: antialiased; }
+button { font: inherit; color: inherit; }
+
+/* The made-up studio behind the dialog. It is only there to give the dialog a home. */
+.app { position: fixed; inset: 0; display: grid; grid-template: 60px 1fr / 232px 1fr; }
+.app header { grid-column: 1 / -1; display: flex; align-items: center; gap: 14px; padding: 0 22px; background: #fff; border-bottom: 1px solid #e6e6ea; }
+.mark { width: 30px; height: 30px; border-radius: 9px; background: #1d1d1f; display: grid; place-items: center; }
+.mark i { width: 12px; height: 12px; border-radius: 50%; border: 3px solid #fff; border-right-color: transparent; rotate: 45deg; }
+.app header b { font-weight: 700; letter-spacing: -.02em; font-size: 17px; }
+.app header .find { margin-left: 56px; flex: 0 1 460px; height: 38px; border-radius: 999px; background: #f1f1f3; }
+.app header .me { margin-left: auto; width: 34px; height: 34px; border-radius: 50%; background: linear-gradient(135deg, #c9c9d2, #8e8e9a); }
+.app aside { background: #fff; border-right: 1px solid #e6e6ea; padding: 22px 14px; display: grid; align-content: start; gap: 4px; }
+.app aside div { display: flex; align-items: center; gap: 12px; height: 42px; padding: 0 12px; border-radius: 12px; font-size: 14px; font-weight: 500; color: #55555c; }
+.app aside div::before { content: ""; width: 18px; height: 18px; border-radius: 6px; background: #d5d5dc; }
+.app aside div.on { background: #f1f1f3; color: #1d1d1f; font-weight: 600; } .app aside div.on::before { background: #1d1d1f; }
+.app main { padding: 30px 34px; overflow: hidden; }
+.app main h1 { margin: 0 0 22px; font-size: 24px; letter-spacing: -.03em; }
+.row { display: grid; grid-template-columns: 132px 1fr 90px 90px 90px; align-items: center; gap: 22px; padding: 12px 0; border-top: 1px solid #e6e6ea; }
+.row .t { height: 74px; border-radius: 10px; } .row .l { display: grid; gap: 9px; } .row .l i, .row > i { display: block; height: 10px; border-radius: 6px; background: #dcdce2; }
+.row .l i:first-child { width: 62%; height: 12px; background: #c6c6ce; } .row .l i:last-child { width: 38%; }
+.veil { position: fixed; inset: 0; background: rgb(14 14 17 / .66); backdrop-filter: blur(3px); -webkit-backdrop-filter: blur(3px); }
+
+/* The dialog. */
+.dialog { position: fixed; inset: 0; margin: auto; width: min(940px, calc(100vw - 40px)); height: min(624px, calc(100vh - 40px)); display: grid; grid-template-rows: auto auto 1fr auto;
+  background: var(--ui-bg, #f5f5f7); color: var(--ui-ink); border-radius: 30px; box-shadow: 0 30px 90px rgb(0 0 0 / .45), 0 0 0 1px rgb(255 255 255 / .06); overflow: hidden; font-family: "Manrope", system-ui, sans-serif; --ui-font: "Manrope", system-ui, sans-serif; }
+.dialog[data-theme="light"] { background: #fff; }
+.head { display: flex; align-items: center; gap: 10px; padding: 20px 22px 16px 30px; }
+.head h2 { margin: 0 auto 0 0; font-size: 21px; font-weight: 700; letter-spacing: -.03em; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.icon { appearance: none; border: 0; background: none; width: 40px; height: 40px; border-radius: 50%; display: grid; place-items: center; cursor: pointer; color: var(--ui-ink); transition: background-color .2s, scale .4s var(--ui-spring); }
+.icon:hover { background: color-mix(in srgb, currentColor 8%, transparent); } .icon:active { scale: .92; }
+.steps { display: flex; gap: 8px; padding: 0 30px 18px; border-bottom: 1px solid color-mix(in srgb, currentColor 10%, transparent); font-size: 13px; font-weight: 600; color: var(--ui-ink-2); }
+.steps span { display: flex; align-items: center; gap: 8px; padding: 7px 14px 7px 8px; border-radius: 999px; }
+.steps span i { font-style: normal; width: 22px; height: 22px; border-radius: 50%; display: grid; place-items: center; font-size: 11px; background: color-mix(in srgb, currentColor 12%, transparent); }
+.steps span.on { color: var(--ui-ink); background: color-mix(in srgb, currentColor 7%, transparent); } .steps span.on i { background: var(--ui-ink); color: var(--ui-surface, #fff); }
+.steps span.ok i { background: var(--ui-ink); color: var(--ui-surface, #fff); }
+.body { display: grid; align-content: end; justify-items: center; gap: 18px; padding: 0 24px 30px; min-height: 0; }
+.ui-vu { --ui-vu-w: min(540px, 100%); --ui-vu-h: 64px; --ui-vu-drop-w: min(540px, 100%); --ui-vu-drop-h: 214px; font-size: 16px; }
+.ui-vu__drop { gap: 9px; border-radius: 26px; } .ui-vu__drop b { font-size: 18px; letter-spacing: -.02em; } .ui-vu__drop span { font-size: 14px; }
+.ui-vu__drop svg { width: 34px; height: 34px; margin-bottom: 6px; }
+.ui-vu__card { border-radius: 24px; border-width: 5px; }
+.ready { position: absolute; left: 50%; bottom: calc(100% + 34px); translate: -50% 14px; width: max-content; max-width: 100%; display: grid; justify-items: center; gap: 8px; text-align: center; opacity: 0; scale: .92; pointer-events: none; transition: translate .7s var(--ui-spring), scale .7s var(--ui-spring), opacity .3s; }
+.ready.on { translate: -50% 0; scale: 1; opacity: 1; transition-delay: .55s; }
+.ready i { width: 58px; height: 58px; border-radius: 50%; background: var(--ui-ink); color: var(--ui-surface, #fff); display: grid; place-items: center; margin-bottom: 8px; }
+.ready b { font-size: 24px; font-weight: 700; letter-spacing: -.03em; } .ready span { font-size: 14px; color: var(--ui-ink-2); font-weight: 500; }
+.status { height: 20px; font-size: 13px; font-weight: 500; color: var(--ui-ink-2); display: flex; gap: 6px; align-items: center; font-variant-numeric: tabular-nums; }
+.status button { appearance: none; border: 0; background: none; padding: 0; cursor: pointer; color: var(--ui-ink); font-weight: 600; text-decoration: underline; text-underline-offset: 3px; }
+.foot { display: flex; align-items: center; gap: 12px; padding: 16px 22px 18px 30px; border-top: 1px solid color-mix(in srgb, currentColor 10%, transparent); }
+.foot p { margin: 0 auto 0 0; font-size: 12px; line-height: 1.5; color: var(--ui-ink-2); max-width: 52ch; }
+.btn { appearance: none; border: 0; height: 44px; padding: 0 22px; border-radius: 999px; font-weight: 600; font-size: 15px; cursor: pointer; background: none; color: var(--ui-ink); transition: scale .4s var(--ui-spring), opacity .25s, background-color .2s; }
+.btn:hover { background: color-mix(in srgb, currentColor 7%, transparent); } .btn:active { scale: .95; }
+.btn.go { background: var(--ui-ink); color: var(--ui-surface, #fff); } .btn.go:disabled { opacity: .28; cursor: default; }
+.btn:focus-visible, .icon:focus-visible, .status button:focus-visible { outline: 2px solid var(--ui-ink); outline-offset: 3px; }
+.toast { position: absolute; left: 50%; bottom: 92px; translate: -50% 12px; opacity: 0; padding: 12px 18px; border-radius: 14px; background: var(--ui-ink); color: var(--ui-surface, #fff); font-size: 13px; font-weight: 600; pointer-events: none; transition: translate .5s var(--ui-spring), opacity .25s; z-index: 6; white-space: nowrap; }
+.toast.on { translate: -50% 0; opacity: 1; }
+.tag { position: fixed; left: 20px; bottom: 16px; font-size: 12px; font-weight: 600; color: rgb(255 255 255 / .62); letter-spacing: .01em; }
+@media (max-width: 760px) { .app { display: none; } .veil { background: #0e0e11; } .dialog { border-radius: 24px; } .steps span:not(.on) { display: none; } .foot p { display: none; } .foot { justify-content: flex-end; } .ui-vu { --ui-vu-drop-h: 190px; font-size: 14px; } }
+@media (max-height: 600px) { .ui-vu { --ui-vu-drop-h: 150px; } }
+@media (prefers-reduced-motion: reduce) { * { transition-duration: 1ms !important; } }
+</style>
+</head>
+<body>
+<div class="app" aria-hidden="true">
+  <header><span class="mark"><i></i></span><b>Marquee Studio</b><span class="find"></span><span class="me"></span></header>
+  <aside><div>Dashboard</div><div class="on">Content</div><div>Analytics</div><div>Comments</div><div>Subtitles</div><div>Earnings</div><div>Settings</div></aside>
+  <main><h1>Channel content</h1>
+    <div class="row"><span class="t" style="background:linear-gradient(135deg,#f2b28a,#b0627a)"></span><span class="l"><i></i><i></i></span><i></i><i></i><i></i></div>
+    <div class="row"><span class="t" style="background:linear-gradient(135deg,#8fb7e8,#5a5fb5)"></span><span class="l"><i></i><i></i></span><i></i><i></i><i></i></div>
+    <div class="row"><span class="t" style="background:linear-gradient(135deg,#bfe3c0,#4f9a86)"></span><span class="l"><i></i><i></i></span><i></i><i></i><i></i></div>
+    <div class="row"><span class="t" style="background:linear-gradient(135deg,#e8d58f,#c9853f)"></span><span class="l"><i></i><i></i></span><i></i><i></i><i></i></div>
+    <div class="row"><span class="t" style="background:linear-gradient(135deg,#d9c2f0,#7a5cc4)"></span><span class="l"><i></i><i></i></span><i></i><i></i><i></i></div>
+  </main>
+</div>
+<div class="veil"></div>
+
+<section class="dialog" role="dialog" aria-modal="true" aria-labelledby="title" data-theme="light">
+  <div class="head">
+    <h2 id="title">Upload a video</h2>
+    <button class="icon" type="button" aria-label="Send feedback"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 5h14a1.5 1.5 0 0 1 1.5 1.5v9A1.5 1.5 0 0 1 19 17h-6l-4.5 3.5V17H5a1.5 1.5 0 0 1-1.5-1.5v-9A1.5 1.5 0 0 1 5 5Z"/><path d="M12 8.5v3.2M12 14.2v.1"/></svg></button>
+    <button class="icon" type="button" aria-label="Close" data-close><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+  </div>
+  <div class="steps" aria-label="Steps"><span class="on" data-step><i>1</i>Upload</span><span><i>2</i>Details</span><span><i>3</i>Checks</span><span><i>4</i>Visibility</span></div>
+  <div class="body">
+    <div class="ui-vu"><input type="file" accept="video/*" aria-label="Upload a video">
+      <div class="ready" data-ready aria-hidden="true"><i><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></i><b>Your video is in</b><span>Add a title and description next.</span></div>
+    </div>
+    <div class="status" data-status aria-live="off"></div>
+  </div>
+  <div class="foot">
+    <p>By uploading, you confirm you own the rights to this video. This is a concept by UI Peak for a made-up platform: nothing is uploaded, and your video stays on this page.</p>
+    <button class="btn" type="button" data-close>Cancel</button>
+    <button class="btn go" type="button" data-next disabled>Next</button>
+  </div>
+  <div class="toast" data-toast role="status"></div>
+</section>
+<div class="tag">Concept · Video Upload by UI Peak</div>
+
+<script type="module">
+import { videoUpload } from "../../components/video-upload/video-upload.js";
+
+const q = new URLSearchParams(location.search), $ = (s) => document.querySelector(s);
+const dialog = $(".dialog"), title = $("#title"), status = $("[data-status]"), next = $("[data-next]"), step = $("[data-step]"), toast = $("[data-toast]"), ready = $("[data-ready]");
+if (q.get("theme") === "dark") dialog.dataset.theme = "dark";
+const manual = q.has("manual");                       // for filming: progress is set from outside
+const mb = (b) => (b / 1048576).toFixed(b < 10485760 ? 1 : 0);
+let timer = 0, size = 0, began = 0;
+
+const idle = () => { status.innerHTML = `MP4, MOV or WebM, up to 2 hours.&nbsp; No video handy? <button type="button" data-sample>Use a sample clip</button>`; status.querySelector("[data-sample]").onclick = sample; };
+function showProgress(p) {
+  const left = p > 0.03 ? Math.max(1, Math.round(((performance.now() - began) / 1000) * (1 - p) / p)) : null;
+  status.textContent = `Uploading · ${mb(size * p)} of ${mb(size)} MB` + (left && !manual ? ` · about ${left} s left` : "");
+}
+// A pretend upload at the uneven pace of a real one, with one short stall. Nothing is sent anywhere.
+function pretend(bytes, progress) {
+  return new Promise((done) => {
+    size = bytes; began = performance.now(); if (manual) { window.finish = done; return; }
+    const ms = Math.min(9500, 5200 + bytes / 9e3), beat = 50, stall = 0.35 + Math.random() * 0.3; let p = 0;
+    const tick = () => { p += (beat / ms) * (0.3 + 1.4 * Math.random()) * (Math.abs(p - stall) < 0.035 ? 0.08 : 1.1); progress(p); showProgress(Math.min(1, p)); p >= 1 ? done() : (timer = setTimeout(tick, beat)); };
+    tick();
+  });
+}
+const bar = videoUpload($(".ui-vu"), {
+  previewHeight: 196, particles: 1500, spread: 1.1,
+  upload: (file, progress) => { began_(file.name); return pretend(file.size || 3e7, progress); },
+  onDone: finished,
+});
+function began_(name) { ready.classList.remove("on"); title.textContent = name.replace(/\.[^.]+$/, "") || name; next.disabled = true; step.classList.remove("ok"); }
+function finished() { status.textContent = `Upload complete · ${mb(size)} MB. Next, add the details.`; next.disabled = false; ready.classList.add("on"); step.classList.add("ok"); step.firstElementChild.textContent = "✓"; }
+function reset() { clearTimeout(timer); bar.reset(); ready.classList.remove("on"); title.textContent = "Upload a video"; next.disabled = true; step.classList.remove("ok"); step.firstElementChild.textContent = "1"; idle(); }
+
+// A made-up clip, drawn here, for anyone without a video to hand: a coast from sunset to dusk, with a boat crossing.
+function clip() {
+  const frames = [], n = 30, w = 480, h = 270, mix = (a, b, k) => a.map((v, i) => Math.round(v + (b[i] - v) * k)), rgb = (c) => `rgb(${c[0]},${c[1]},${c[2]})`;
+  for (let f = 0; f < n; f++) {
+    const k = f / (n - 1), c = document.createElement("canvas"); c.width = w; c.height = h; const x = c.getContext("2d");
+    const top = mix([255, 150, 92], [44, 36, 96], k), low = mix([255, 214, 140], [226, 112, 128], k), sea = mix([232, 120, 96], [36, 44, 92], k), hz = h * 0.6;
+    let g = x.createLinearGradient(0, 0, 0, hz); g.addColorStop(0, rgb(top)); g.addColorStop(1, rgb(low)); x.fillStyle = g; x.fillRect(0, 0, w, hz);
+    const sx = w * (0.62 - 0.1 * k), sy = hz - 70 + 92 * k;
+    g = x.createRadialGradient(sx, sy, 4, sx, sy, 120); g.addColorStop(0, "rgba(255,244,214,.95)"); g.addColorStop(0.25, "rgba(255,226,170,.5)"); g.addColorStop(1, "rgba(255,200,150,0)"); x.fillStyle = g; x.fillRect(0, 0, w, hz);
+    x.fillStyle = "#fff6e0"; x.beginPath(); x.arc(sx, sy, 22, 0, 7); x.fill();
+    g = x.createLinearGradient(0, hz, 0, h); g.addColorStop(0, rgb(mix(low, sea, 0.45))); g.addColorStop(1, rgb(sea)); x.fillStyle = g; x.fillRect(0, hz, w, h - hz);
+    x.globalAlpha = 0.5 * (1 - k * 0.7); x.fillStyle = "#fff0d0"; for (let i = 0; i < 9; i++) { const yy = hz + 6 + i * 11, ww = 16 + i * 9 + 6 * Math.sin(f * 0.9 + i); x.fillRect(sx - ww / 2, yy, ww, 3); } x.globalAlpha = 1;
+    x.fillStyle = rgb(mix([86, 48, 70], [20, 18, 44], k)); x.beginPath(); x.moveTo(-40 - 30 * k, hz + 4);
+    for (let i = 0; i <= 12; i++) x.lineTo(-40 - 30 * k + i * 22, hz + 4 - Math.max(0, 62 * Math.sin((i / 12) * Math.PI) * (0.8 + 0.25 * Math.sin(i * 2.1)))); x.lineTo(230 - 30 * k, hz + 4); x.fill();
+    const bx = w * (0.9 - 0.5 * k), by = hz + 26; x.fillStyle = rgb(mix([60, 36, 60], [14, 14, 34], k));
+    x.beginPath(); x.moveTo(bx - 20, by); x.lineTo(bx + 20, by); x.lineTo(bx + 13, by + 7); x.lineTo(bx - 14, by + 7); x.fill(); x.beginPath(); x.moveTo(bx - 2, by - 2); x.lineTo(bx - 2, by - 36); x.lineTo(bx + 16, by - 2); x.fill();
+    frames.push(c);
+  }
+  return { frames, aspect: w / h, fps: 10 };
+}
+function sample() {
+  if (bar.state === "uploading") return;
+  clearTimeout(timer); const name = "coast-at-dusk.mp4"; began_(name); bar.start(name, clip());
+  pretend(48.6 * 1048576, (v) => bar.progress(v)).then(() => bar.done());
+}
+document.querySelectorAll("[data-close]").forEach((b) => (b.onclick = reset));
+next.onclick = () => { toast.textContent = "This is a concept. Nothing was uploaded."; toast.classList.add("on"); setTimeout(() => toast.classList.remove("on"), 2600); };
+idle();
+window.showcase = { bar, sample, reset, progress(p) { bar.progress(p); showProgress(p); } };
+</script>
+</body>
+</html>
