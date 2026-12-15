@@ -36,5 +36,23 @@
 .ui-vu__card > video, .ui-vu__card > canvas { width: 100%; height: 100%; object-fit: cover; display: block; }
 .ui-vu__card.is-in { translate: -50% 0; scale: 1; opacity: 1; animation: ui-vu-float 4.2s ease-in-out 700ms infinite; }
 .ui-vu__card.is-out { translate: -50% 62px; scale: .18; opacity: 0; animation: none; transition: translate 520ms cubic-bezier(.5, 0, .8, .4), scale 520ms cubic-bezier(.5, 0, .8, .4), opacity 200ms 320ms; }
+/* The drop zone: shown until a video is chosen, in the place the preview will take. */
+.ui-vu__drop {
+  appearance: none; -webkit-appearance: none; position: absolute; z-index: 3; left: 50%; bottom: calc(100% + 30px); translate: -50% 0; box-sizing: border-box;
+  width: var(--ui-vu-drop-w, min(264px, 100%)); height: var(--ui-vu-drop-h, 136px); margin: 0; padding: 14px 18px;
+  display: grid; place-content: center; justify-items: center; gap: 7px; text-align: center; cursor: pointer;
+  border: 1.5px dashed color-mix(in srgb, currentColor 24%, transparent); border-radius: 22px; background: color-mix(in srgb, currentColor 3%, transparent);
+  color: var(--ui-ink, #1D1D1F); font: 500 13px/1.3 var(--ui-font, inherit); letter-spacing: -.01em;
+  transition: scale 520ms var(--ui-spring, cubic-bezier(.2, .9, .2, 1.1)), opacity 220ms, border-color 200ms, background-color 200ms, translate 520ms var(--ui-spring, cubic-bezier(.2, .9, .2, 1.1));
+}
+.ui-vu__drop svg { opacity: .7; margin-bottom: 3px; transition: translate 420ms var(--ui-spring, cubic-bezier(.2, .9, .2, 1.1)); }
+.ui-vu__drop b { font-weight: 600; font-size: 14px; }
+.ui-vu__drop span { color: var(--ui-ink-2, #6e6e73); text-decoration: underline; text-underline-offset: 3px; }
+.ui-vu__drop:hover { border-color: color-mix(in srgb, currentColor 46%, transparent); background: color-mix(in srgb, currentColor 5%, transparent); }
+.ui-vu__drop:hover svg { translate: 0 -3px; }
+.ui-vu__drop:focus-visible { outline: 2px solid var(--ui-focus, currentColor); outline-offset: 4px; }
+.ui-vu[data-state="over"] .ui-vu__drop { border-style: solid; border-color: currentColor; background: color-mix(in srgb, currentColor 7%, transparent); scale: 1.04; }
+.ui-vu[data-state="over"] .ui-vu__drop svg { translate: 0 -5px; }
+.ui-vu[data-state="uploading"] .ui-vu__drop, .ui-vu[data-state="done"] .ui-vu__drop { opacity: 0; scale: .86; translate: -50% 10px; pointer-events: none; }
 @keyframes ui-vu-float { 0%, 100% { transform: translateY(0) rotate(0deg); } 50% { transform: translateY(-5px) rotate(-.6deg); } }
-@media (prefers-reduced-motion: reduce) { .ui-vu, .ui-vu__card { transition-duration: 1ms; } .ui-vu__card.is-in { animation: none; } }
+@media (prefers-reduced-motion: reduce) { .ui-vu, .ui-vu__card, .ui-vu__drop, .ui-vu__drop svg { transition-duration: 1ms; } .ui-vu__card.is-in { animation: none; } }
