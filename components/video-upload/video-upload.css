@@ -1,0 +1,40 @@
+/* Video Upload. The bar is a real file input. A preview of the video floats above it, and the canvas reaches past the bar for the particles. */
+.ui-vu {
+  position: relative; isolation: isolate; box-sizing: border-box; display: flex; align-items: center; justify-content: space-between; gap: 14px;
+  width: var(--ui-vu-w, min(460px, 100%)); height: var(--ui-vu-h, 60px); padding: 0 calc(var(--ui-vu-h, 60px) * .42);
+  border-radius: var(--ui-vu-r, 999px); background: var(--ui-fill, #fff); box-shadow: var(--ui-shadow, 0 0 0 1px rgb(0 0 0 / .08));
+  color: var(--ui-ink, #1D1D1F); font: 500 15px/1 var(--ui-font, inherit); letter-spacing: -.01em; text-align: left;
+  -webkit-tap-highlight-color: transparent; user-select: none; -webkit-user-select: none;
+  transition: scale 420ms var(--ui-spring, cubic-bezier(.2, .7, .2, 1));
+}
+.ui-vu:active { scale: .985; }
+.ui-vu[data-state="over"] { scale: 1.03; }
+.ui-vu:has(input:focus-visible) { outline: 2px solid var(--ui-focus, currentColor); outline-offset: 5px; }
+.ui-vu input[type="file"] { position: absolute; inset: 0; z-index: 2; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; border-radius: inherit; font-size: 0; }
+.ui-vu input[type="file"]:disabled { cursor: progress; }
+.ui-vu__fx { position: absolute; z-index: 0; left: -64px; top: -112px; width: calc(100% + 128px); height: calc(100% + 176px); pointer-events: none; }
+.ui-vu__text, .ui-vu__pct {
+  position: relative; z-index: 1; pointer-events: none; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; padding: 6px 0;
+  --h: var(--ui-vu-halo, var(--ui-surface, #fff));
+  text-shadow: 0 0 2px var(--h), 0 0 3px var(--h), 0 0 5px var(--h), 0 0 8px var(--h), 0 0 12px var(--h), 0 0 16px var(--h), 0 0 20px var(--h);
+}
+.ui-vu__text { min-width: 0; flex: 1 1 auto; }
+.ui-vu__pct { flex: none; font-variant-numeric: tabular-nums; font-weight: 600; }
+.ui-vu__pct:empty { display: none; }
+.ui-vu[data-state="idle"] .ui-vu__text, .ui-vu[data-state="over"] .ui-vu__text { text-align: center; }
+.ui-vu__say { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+/* The preview: a small card that springs in above the bar, floats while the video goes up, and drops into the bar when it is done. */
+.ui-vu__card {
+  position: absolute; z-index: 3; left: 50%; bottom: calc(100% + 30px); width: 200px; height: 112px; box-sizing: border-box; pointer-events: none;
+  border: 4px solid var(--ui-surface, #fff); border-radius: 20px; overflow: hidden; background: var(--ui-fill-2, #eee);
+  box-shadow: 0 1px 2px rgb(0 0 0 / .08), 0 10px 28px rgb(0 0 0 / .16);
+  display: grid; place-items: center; font: 600 13px/1 var(--ui-font, inherit); letter-spacing: .08em; color: var(--ui-ink-2, #666);
+  translate: -50% 18px; scale: .6; opacity: 0; transform-origin: 50% 100%;
+  transition: translate 620ms var(--ui-spring, cubic-bezier(.2, .9, .2, 1.1)), scale 620ms var(--ui-spring, cubic-bezier(.2, .9, .2, 1.1)), opacity 240ms;
+}
+.ui-vu__card > video, .ui-vu__card > canvas { width: 100%; height: 100%; object-fit: cover; display: block; }
+.ui-vu__card.is-in { translate: -50% 0; scale: 1; opacity: 1; animation: ui-vu-float 4.2s ease-in-out 700ms infinite; }
+.ui-vu__card.is-out { translate: -50% 62px; scale: .18; opacity: 0; animation: none; transition: translate 520ms cubic-bezier(.5, 0, .8, .4), scale 520ms cubic-bezier(.5, 0, .8, .4), opacity 200ms 320ms; }
+@keyframes ui-vu-float { 0%, 100% { transform: translateY(0) rotate(0deg); } 50% { transform: translateY(-5px) rotate(-.6deg); } }
+@media (prefers-reduced-motion: reduce) { .ui-vu, .ui-vu__card { transition-duration: 1ms; } .ui-vu__card.is-in { animation: none; } }
