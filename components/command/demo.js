@@ -144,7 +144,7 @@ export function Search() {
       const s = i % 10;
       if (s < steps.length) m.search(steps[s]);
       else input.dispatchEvent(new KeyboardEvent("keydown", { key: "ArrowDown" }));
-    }, 650);
+    }, 650, { rest: () => m.search("") });   // On leave: back to how it started, with its own motion.
   },
 
   notes: {
