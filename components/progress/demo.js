@@ -102,7 +102,7 @@ export function Checkout() {
   preview(el, play) {
     el.innerHTML = `<div style="display:grid;gap:18px;width:min(86%,250px)">${bar('data-variant="filled" data-size="sm"', DEF, 0)}${flow('data-variant="filled" data-size="sm"', { items: "Cart\nAddress\nPay" }, 1)}</div>`;
     const b = progress(el.querySelector(".ui-progress")), f = steps(el.querySelector(".ui-steps"));
-    play((i) => { const s = (i % 4) + 1; f.set(s); b.set(Math.round(((s - 1) / 3) * 100)); }, 1300);
+    play((i) => { const s = (i % 4) + 1; f.set(s); b.set(Math.round(((s - 1) / 3) * 100)); }, 1300, { rest: () => { f.set(1); b.set(0); } });   // On leave: back to how it started, with its own motion.
   },
   notes: {
     problem: [
