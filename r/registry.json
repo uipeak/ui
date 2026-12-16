@@ -181,7 +181,7 @@
       "name": "command",
       "type": "registry:component",
       "title": "Search Command Menu",
-      "description": "A \u2318K search panel that filters as you type, with a liquid marker that follows the results. A real dialog of normal links and buttons.",
+      "description": "A ⌘K search panel that filters as you type, with a liquid marker that follows the results. A real dialog of normal links and buttons.",
       "dependencies": [],
       "registryDependencies": [
         "https://uipeak.io/r/tokens.json"
@@ -732,6 +732,39 @@
           "path": "components/tags/TagInput.tsx",
           "type": "registry:file",
           "target": "components/ux/tags/TagInput.tsx"
+        }
+      ]
+    },
+    {
+      "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+      "name": "confirm-wave",
+      "type": "registry:component",
+      "title": "Confirm Wave",
+      "description": "A confirm button that sends one shockwave through its card when the action succeeds, bending the card's real content, with colourful dithered particles thrown off its edges.",
+      "dependencies": [],
+      "registryDependencies": [
+        "https://uipeak.io/r/tokens.json"
+      ],
+      "files": [
+        {
+          "path": "components/confirm-wave/confirm-wave.css",
+          "type": "registry:file",
+          "target": "components/ux/confirm-wave/confirm-wave.css"
+        },
+        {
+          "path": "components/confirm-wave/confirm-wave.js",
+          "type": "registry:file",
+          "target": "components/ux/confirm-wave/confirm-wave.js"
+        },
+        {
+          "path": "components/confirm-wave/confirm-wave.d.ts",
+          "type": "registry:file",
+          "target": "components/ux/confirm-wave/confirm-wave.d.ts"
+        },
+        {
+          "path": "components/confirm-wave/ConfirmWave.tsx",
+          "type": "registry:file",
+          "target": "components/ux/confirm-wave/ConfirmWave.tsx"
         }
       ]
     }
