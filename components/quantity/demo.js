@@ -98,7 +98,7 @@ export function AddToBag() {
     const [a, b] = [...el.querySelectorAll(".ui-qty")].map((root) => quantityStepper(root));
     // Adds, counts up, and counts back down to zero, so the split and the join are both seen.
     const script = [[a, 1], [a, 2], [b, 1], [a, 3], [b, 2], [a, 2], [a, 1], [b, 1], [a, 0], [b, 0]];
-    play((i) => { const [api, value] = script[i % script.length]; api.set(value); }, 850);
+    play((i) => { const [api, value] = script[i % script.length]; api.set(value); }, 850, { rest: () => { a.set(0); b.set(0); } });   // On leave: back to how it started, with its own motion.
   },
   states(grid) {
     const cols = [["Nothing added", 0], ["One", 1], ["Several", 12]];
