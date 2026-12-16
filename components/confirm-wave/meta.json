@@ -1,0 +1,12 @@
+{
+  "name": "confirm-wave",
+  "version": "0.1.0",
+  "status": "standard",
+  "title": "Confirm Wave",
+  "category": "Actions",
+  "description": "A confirm button that sends one shockwave through its card when the action succeeds, bending the card's real content, with colourful dithered particles thrown off its edges.",
+  "files": ["confirm-wave.css", "confirm-wave.js", "confirm-wave.d.ts", "ConfirmWave.tsx"],
+  "react": "ConfirmWave",
+  "needs": ["tokens"],
+  "dependencies": []
+}

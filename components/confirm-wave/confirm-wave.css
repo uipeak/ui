@@ -1,0 +1,42 @@
+/* Confirm Wave. The card holds the content; the inner layer is the part the wave bends. */
+.ui-cw {
+  position: relative; box-sizing: border-box; width: var(--ui-cw-w, min(380px, 100%)); border-radius: var(--ui-cw-r, 28px); overflow: hidden;
+  background: var(--ui-fill, #fff); box-shadow: var(--ui-shadow, 0 0 0 1px rgb(0 0 0 / .08)); color: var(--ui-ink, #1D1D1F); font-family: var(--ui-font, inherit); text-align: left;
+}
+/* The layer has no background of its own: the card paints it. That keeps see-through card colours exact while the wave runs. */
+.ui-cw__in { position: relative; box-sizing: border-box; padding: var(--ui-cw-pad, 26px); color: inherit; }
+.ui-cw__go {
+  appearance: none; -webkit-appearance: none; position: relative; box-sizing: border-box; width: 100%; height: var(--ui-h-lg, 52px); margin: 0; padding: 0 22px;
+  display: inline-flex; align-items: center; justify-content: center; gap: 10px; border: 0; border-radius: var(--ui-r, 999px);
+  background: var(--ui-accent, #1D1D1F); color: var(--ui-on-accent, #fff); font: 600 15px/1 var(--ui-font, inherit); letter-spacing: -.01em;
+  cursor: pointer; touch-action: manipulation; -webkit-tap-highlight-color: transparent; user-select: none;
+  transition: scale 420ms var(--ui-spring, cubic-bezier(.2, .7, .2, 1)), opacity 200ms;
+}
+.ui-cw__go:active { scale: .97; transition-duration: 120ms; }
+.ui-cw__go:focus-visible { outline: 2px solid var(--ui-focus, currentColor); outline-offset: 3px; }
+.ui-cw__go:disabled { cursor: progress; }
+.ui-cw__label { transition: opacity 180ms; }
+/* The mark beside the words: three dots while it works, a tick when it is done. It takes no room until it is needed. */
+.ui-cw__mark { position: relative; display: inline-grid; grid-auto-flow: column; align-items: center; gap: 4px; width: 0; height: 20px; overflow: hidden; opacity: 0; transition: width 380ms var(--ui-spring, cubic-bezier(.2, .7, .2, 1)), opacity 200ms; }
+.ui-cw__mark i { width: 5px; height: 5px; border-radius: 50%; background: currentColor; }
+.ui-cw__mark svg { position: absolute; inset: 0; margin: auto; opacity: 0; }
+.ui-cw__mark path { stroke-dasharray: 1; stroke-dashoffset: 1; }
+.ui-cw[data-state="busy"] .ui-cw__mark { width: 23px; opacity: 1; }
+.ui-cw[data-state="busy"] .ui-cw__mark i { animation: ui-cw-dot 900ms ease-in-out infinite; }
+.ui-cw[data-state="busy"] .ui-cw__mark i:nth-child(2) { animation-delay: 120ms; } .ui-cw[data-state="busy"] .ui-cw__mark i:nth-child(3) { animation-delay: 240ms; }
+.ui-cw[data-state="done"] .ui-cw__mark { width: 20px; opacity: 1; } .ui-cw[data-state="done"] .ui-cw__mark i { opacity: 0; }
+.ui-cw[data-state="done"] .ui-cw__mark svg { opacity: 1; } .ui-cw[data-state="done"] .ui-cw__mark path { stroke-dashoffset: 0; transition: stroke-dashoffset 420ms cubic-bezier(.3, 0, .2, 1) 80ms; }
+.ui-cw[data-state="done"] .ui-cw__go { animation: ui-cw-pop 520ms var(--ui-ease, cubic-bezier(.2, .7, .2, 1)); }
+@keyframes ui-cw-dot { 0%, 100% { opacity: .3; translate: 0 0; } 40% { opacity: 1; translate: 0 -3px; } }
+@keyframes ui-cw-pop { 0% { transform: scale(1); } 30% { transform: scale(.955); } 62% { transform: scale(1.025); } 100% { transform: scale(1); } }
+/* It did not work: the card shakes its head once. No wave. */
+.ui-cw--no { animation: ui-cw-no 460ms cubic-bezier(.3, .6, .3, 1); }
+@keyframes ui-cw-no { 0%, 100% { transform: translateX(0); } 18% { transform: translateX(-9px); } 40% { transform: translateX(7px); } 62% { transform: translateX(-4px); } 82% { transform: translateX(2px); } }
+/* The particles: a small canvas round the card, drawn two pixels to a dot and kept sharp when scaled. */
+.ui-cw__dust { z-index: 60; pointer-events: none; image-rendering: pixelated; image-rendering: crisp-edges; }
+.ui-cw__say { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+@media (prefers-reduced-motion: reduce) {
+  .ui-cw__go, .ui-cw__mark, .ui-cw__label { transition-duration: 1ms; }
+  .ui-cw--no, .ui-cw[data-state="done"] .ui-cw__go, .ui-cw[data-state="busy"] .ui-cw__mark i { animation: none; }
+  .ui-cw[data-state="busy"] .ui-cw__mark i { opacity: .7; }
+}

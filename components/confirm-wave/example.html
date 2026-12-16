@@ -1,0 +1,18 @@
+<!-- The card, the layer the wave bends, and the button the wave starts from. Put anything you like in the layer. -->
+<div class="ui-cw">
+  <div class="ui-cw__in">
+    <h3>Checkout</h3>
+    <p>Total $48.00</p>
+    <button class="ui-cw__go" type="button">Pay $48.00</button>
+  </div>
+</div>
+
+<script type="module">
+  import { confirmWave } from "./confirm-wave.js";
+
+  confirmWave(document.querySelector(".ui-cw"), {
+    // Your own payment, save or send. The wave fires when this resolves; if it rejects, the card shakes once.
+    action: () => fetch("/pay", { method: "POST" }).then((r) => { if (!r.ok) throw new Error(); }),
+    labels: { busy: "Paying", done: "Paid", error: "Try again" },
+  });
+</script>
