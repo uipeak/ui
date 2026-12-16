@@ -113,7 +113,7 @@ export function ShareButton() {
   preview(el, play) {
     el.innerHTML = mock("bordered");
     const m = el.querySelector(".pop-mock");
-    play((i) => m.toggleAttribute("data-open", i % 2 === 0), 1400);
+    play((i) => m.toggleAttribute("data-open", i % 2 === 0), 1400, { rest: () => m.removeAttribute("data-open") });   // On leave: back to how it started, with its own motion.
   },
   states(grid) {
     grid.style.setProperty("--cols", 2);
