@@ -152,7 +152,7 @@ export function OrderOptions() {
       else if (step === 4) r.set("medium");
       else if (step < 7) boxes.forEach((b) => (b.checked = false));
       else r.set("small");
-    }, 650);
+    }, 650, { rest: () => { boxes.forEach((b) => (b.checked = false)); r.set("small"); } });   // On leave: back to how it started, with its own motion.
   },
 
   notes: {
