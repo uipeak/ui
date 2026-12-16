@@ -78,7 +78,7 @@ export function SkillsField() {
     const input = el.querySelector("input"); input.tabIndex = -1; input.readOnly = true;
     const t = tagInput(el.querySelector(".ui-tags"));
     const words = ["Motion", "Web"];
-    play((i) => { const s = i % 4; if (s < 2) t.add(words[s]); else t.remove(words[3 - s]); }, 1100);
+    play((i) => { const s = i % 4; if (s < 2) t.add(words[s]); else t.remove(words[3 - s]); }, 1100, { rest: () => words.forEach((w) => t.values.includes(w) && t.remove(w)) });   // On leave: back to how it started, with its own motion.
   },
   notes: {
     problem: [
