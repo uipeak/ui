@@ -64,12 +64,14 @@ export default {
     el.innerHTML = `<div style="display:grid;gap:20px;justify-items:center;width:100%">` +
       view("filled", 3, { panels: false, style: "width:auto" }) + view("bordered", 3, { selected: 1, panels: false, style: "width:auto" }) + `</div>`;
     const all = [...el.querySelectorAll(".ui-tabs")].map((root) => [root, tabs(root)]);
+    const at = ([root]) => [...root.querySelectorAll('[role="tab"]')].findIndex((t) => t.getAttribute("aria-selected") === "true");
+    const first = all.map(at);
     // Opens the next tab in each set in turn.
     play((i) => {
       const [root, api] = all[i % 2];
       const list = [...root.querySelectorAll('[role="tab"]')];
       api.select((list.findIndex((t) => t.getAttribute("aria-selected") === "true") + 1) % list.length);
-    }, 1500);
+    }, 1500, { rest: () => all.forEach((set, k) => { if (at(set) !== first[k]) set[1].select(first[k]); }) });   // On leave: back to how it started, with its own motion.
   },
   states(grid) {
     const cols = ["Three tabs", "Second tab open", "More than fit"];
