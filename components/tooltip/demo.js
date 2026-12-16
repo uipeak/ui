@@ -108,7 +108,7 @@ export function Toolbar() {
       if (s < 4) t.show(btns[s]);
       else if (s === 4) t.show(btns[1]);
       else if (s === 5) t.hide();
-    }, 800);
+    }, 800, { rest: () => t.hide() });   // On leave: back to how it started, with its own motion.
   },
 
   notes: {
