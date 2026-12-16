@@ -112,17 +112,7 @@ export function Gallery() {
     el.innerHTML = gallery(mine(), "width:min(78%,250px);--ui-lg-r:20px");
     const node = el.firstChild;
     const g = liquidGallery(node, { ...BASE, lensSize: 90, bounce: 0.5 });
-    let t0 = performance.now(), over = false;
-    node.addEventListener("pointerenter", () => { over = true; });
-    node.addEventListener("pointerleave", () => { over = false; });
-    const wander = () => {
-      if (!node.isConnected) return;
-      const t = (performance.now() - t0) / 1000;
-      if (!over) g.point(0.5 + 0.3 * Math.sin(t * 0.9), 0.45 + 0.22 * Math.sin(t * 1.7));
-      requestAnimationFrame(wander);
-    };
-    wander();
-    play(() => { if (!over) g.next(); }, 2600);
+    void g; void play;   // Still until the cursor is on it. Then the lens follows the visitor's own cursor, as on the component page.
   },
   notes: {
     problem: [
