@@ -221,18 +221,19 @@ function mount(a) {
   card.querySelector(".asset-prev").addEventListener("click", (e) => { if (e.isTrusted) location.hash = a.id; });   // the tile is a way in; its own demo clicks are not
   $("#grid").append(card);
 
-  // The card shows the asset working by itself, so a first-time visitor sees what it does
-  // without touching anything. It stops while the cursor or keyboard focus is on the card,
-  // while the card is off screen, and for people who ask for reduced motion.
-  // A preview may also hand in pause(): called whenever its loop stops (off screen, hovered, hidden tab),
-  // so anything that runs on its own, like a driven cursor, can let go and stop drawing.
-  let step = null, every = 0, pause = null, count = 0, timer = 0, seen = false, held = false;
-  a.preview($(".asset-prev", card), (fn, ms, opts) => { step = fn; every = ms; pause = opts?.pause || null; });
+  // The card is still until the cursor (or keyboard focus) is on it. Then it plays the asset's own animation:
+  // the first step straight away, the rest at the asset's own pace. When the cursor leaves, no new step starts,
+  // whatever is already moving finishes, and the preview eases back to how it started. Each card on its own.
+  // A preview may hand in, as the third argument: start() when it begins to play, pause() when it stops,
+  // and rest() to take it back to how it started with its own motion.
+  // Nothing plays off screen, in a background tab, or for people who ask for reduced motion.
+  let step = null, every = 0, hooks = {}, count = 0, timer = 0, seen = false, held = false, playing = false;
+  a.preview($(".asset-prev", card), (fn, ms, opts) => { step = fn; every = ms; hooks = opts || {}; });
   const calm = matchMedia("(prefers-reduced-motion: reduce)");
   const run = () => {
-    const on = step && seen && !held && !calm.matches && !document.hidden;
-    if (on && !timer) timer = setInterval(() => step(count++), every);
-    if (!on && timer) { clearInterval(timer); timer = 0; pause?.(); }
+    const on = step && seen && held && !calm.matches && !document.hidden;
+    if (on && !playing) { playing = true; hooks.start?.(); step(count++); timer = setInterval(() => step(count++), every); }
+    if (!on && playing) { playing = false; clearInterval(timer); timer = 0; hooks.pause?.(); if (hooks.rest) { hooks.rest(); count = 0; } }
   };
   new IntersectionObserver(([entry]) => { seen = entry.isIntersecting; run(); }, { threshold: 0.4 }).observe(card);
   card.addEventListener("pointerenter", () => { held = true; run(); });
