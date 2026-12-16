@@ -69,7 +69,7 @@ export function RecipeRating() {
     el.innerHTML = stars('data-variant="filled"', DEF, { value: 3 });
     const r = rating(el.querySelector(".ui-rate"));
     const seq = [5, 2, 4, 1, 3];
-    play((i) => r.set(seq[i % seq.length]), 1300);
+    play((i) => r.set(seq[i % seq.length]), 1300, { rest: () => r.set(3) });   // On leave: back to how it started, with its own motion.
   },
   notes: {
     problem: [
