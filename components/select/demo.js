@@ -129,7 +129,12 @@ ${optionsHTML(items, 0, "    ")}
       else if (step === 1) s.highlight(now === target ? now : now + Math.sign(target - now));
       else if (step === 2) s.highlight(target);
       else s.pick(target);
-    }, 700);
+    }, 700, { rest: () => {   // On leave: back to how it started, with its own motion.
+      if (el.querySelector(".ui-select[data-open], .ui-select__menu:not([hidden])") || sel.selectedIndex !== 0) {
+        s.open({ focus: false }); setTimeout(() => { s.highlight(0); s.pick(0); }, 420);
+      }
+      target = 1;
+    } });
   },
 
   notes: {
