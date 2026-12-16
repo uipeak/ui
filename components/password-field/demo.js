@@ -26,6 +26,9 @@ function field(variant, { value = "", rules = true, style = "" } = {}) {
     (rules ? `<ul class="ui-pass__rules" id="${id}-rules"></ul><p class="ui-field__msg" id="${id}-msg"></p>` : "") + `</div>`;
 }
 
+// Fades a card preview out, runs fn, and fades it back in.
+const soft = (el, fn) => { const out = el.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 160, easing: "ease-in", fill: "forwards" }); out.finished.then(() => { fn(); el.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 240, easing: "ease-out" }); out.cancel(); }, () => {}); };
+
 export default {
   id: "password-field",
   num: "04",
@@ -66,7 +69,7 @@ export default {
       if (n === 0) build();
       else if (n <= 13) type(0, n);
       else if (n >= 20 && n <= 33) type(1, n - 19);
-    }, 150);
+    }, 150, { rest: () => soft(el, build) });   // On leave: fade, start again, fade back in.
   },
   states(grid) {
     const cols = [["Typing", "sunrise"], ["Shown", "sunrise2026"], ["All met", "sunrise2026"]];
