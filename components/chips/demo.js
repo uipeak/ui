@@ -102,6 +102,7 @@ export function Picker() {
       chips("bordered", { names: ["Mon", "Tue", "Wed", "Thu", "Fri"], on: [3], legend: "Days", hide: true, attrs: ' data-size="sm"' }) + `</div>`;
     const sets = [...el.querySelectorAll(".ui-chips")];
     sets.forEach((s) => mergingChips(s));
+    const first = sets.map((s) => [...s.querySelectorAll("input")].map((x) => x.checked));
     // Chooses neighbours so they join, then un-chooses one in the middle so the shape pinches apart.
     const script = [[0, 2], [1, 2], [0, 3], [1, 1], [0, 2], [1, 2], [0, 3], [0, 0], [1, 1], [0, 0]];
     play((i) => {
@@ -109,7 +110,9 @@ export function Picker() {
       const input = sets[which].querySelectorAll("input")[index];
       input.checked = !input.checked;
       input.dispatchEvent(new Event("change", { bubbles: true }));
-    }, 900);
+    }, 900, { rest: () => sets.forEach((s, k) => s.querySelectorAll("input").forEach((x, j) => {   // On leave: back to how it started, with its own motion.
+      if (x.checked !== first[k][j]) { x.checked = first[k][j]; x.dispatchEvent(new Event("change", { bubbles: true })); }
+    })) });
   },
   states(grid) {
     const cols = [["None chosen", { on: [] }], ["Two apart", { on: [0, 2] }], ["Two joined", { on: [0, 1] }], ["One unavailable", { on: [1], off: [2] }]];
