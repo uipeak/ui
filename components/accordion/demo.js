@@ -108,7 +108,7 @@ export function Faq() {
     const api = accordion(el.querySelector(".ui-acc"));
     // Opens each question in turn, so the highlight is seen flowing.
     let at = 0;
-    play(() => api.open((at = (at + 1) % short.length)), 1900);
+    play(() => api.open((at = (at + 1) % short.length)), 1900, { rest: () => { if (at !== 0) api.open((at = 0)); } });   // On leave: back to how it started, with its own motion.
   },
   states(grid) {
     const cols = [["All closed", -1], ["First open", 0], ["Last open", 2]];
