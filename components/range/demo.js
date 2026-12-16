@@ -128,10 +128,12 @@ export function AmountPicker() {
     liquidRange(b);
     // Slides each one to a new value in turn, with the bubble up, as if someone were dragging it.
     const moves = [[a, 380], [b, 34], [a, 120], [b, 8]];
+    const first = [a, b].map((r) => +r.querySelector("input").value);
     const glide = (root, to) => {
-      const input = root.querySelector("input"), from = +input.value, start = performance.now();
+      const input = root.querySelector("input"), from = +input.value, start = performance.now(), mine = (root._glide = (root._glide || 0) + 1);
       input.dispatchEvent(new Event("pointerdown"));
       const step = (now) => {
+        if (mine !== root._glide) return;   // a newer glide on this slider has taken over
         const t = Math.min(1, (now - start) / 900), e = t * t * (3 - 2 * t);
         input.value = from + (to - from) * e;
         input.dispatchEvent(new Event("input", { bubbles: true }));
@@ -139,7 +141,7 @@ export function AmountPicker() {
       };
       requestAnimationFrame(step);
     };
-    play((i) => glide(...moves[i % moves.length]), 1700);
+    play((i) => glide(...moves[i % moves.length]), 1700, { rest: () => [a, b].forEach((r, k) => { if (+r.querySelector("input").value !== first[k]) glide(r, first[k]); }) });   // On leave: back to how it started, with its own motion.
   },
   states(grid) {
     const cols = [["Low", { value: 50 }], ["High", { value: 420 }], ["Unavailable", { value: 200, off: true }]];
