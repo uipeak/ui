@@ -65,7 +65,7 @@ export function Pager() {
     el.innerHTML = nav('data-variant="filled" data-size="sm"', 9);
     const p = pagination(el.querySelector(".ui-pages"), { total: 9, siblings: 0 });
     const seq = [5, 6, 9, 4, 1];
-    play((i) => p.go(seq[i % seq.length]), 1200);
+    play((i) => p.go(seq[i % seq.length]), 1200, { rest: () => p.go(1) });   // On leave: back to how it started, with its own motion.
   },
   notes: {
     problem: [
