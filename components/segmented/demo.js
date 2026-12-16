@@ -130,12 +130,16 @@ export function ViewPicker() {
     fluid(el);
     // Picks the next option in each control in turn, so the liquid marker is seen flowing.
     const controls = [...el.querySelectorAll(".ui-seg")];
+    const first = controls.map((c) => [...c.querySelectorAll("input")].findIndex((r) => r.checked));
     play((i) => {
       const radios = [...controls[i % 2].querySelectorAll("input")];
       const next = radios[(radios.findIndex((r) => r.checked) + 1) % radios.length];
       next.checked = true;
       next.dispatchEvent(new Event("change", { bubbles: true }));
-    }, 1500);
+    }, 1500, { rest: () => controls.forEach((c, k) => {   // On leave: back to how it started, with its own motion.
+      const r = c.querySelectorAll("input")[first[k]];
+      if (!r.checked) { r.checked = true; r.dispatchEvent(new Event("change", { bubbles: true })); }
+    }) });
   },
   states(grid) {
     const cols = ["Two options", "Three options", "One unavailable"];
