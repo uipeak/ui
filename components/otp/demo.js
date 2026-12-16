@@ -136,7 +136,7 @@ export function VerifyCode() {
       if (step < 6) { input.value += "418207"[step]; input.dispatchEvent(new Event("input", { bubbles: true })); }
       else if (step === 6) c.success();
       else if (step === 8) { c.reset(); c.clear(); }
-    }, 420);
+    }, 420, { rest: () => { c.reset(); c.clear(); } });   // On leave: back to how it started, with its own motion.
   },
 
   notes: {
