@@ -105,12 +105,16 @@ export function UpdatesSetting() {
     el.innerHTML = `<div class="sw-demo" style="max-width:250px">${sw("filled", "Product updates", { on: true, block: true })}${sw("bordered", "Weekly summary", { block: true })}${sw("filled", "Partner offers", { block: true })}</div>`;
     const all = [...el.querySelectorAll(".ui-switch")];
     all.forEach((s) => liquidSwitch(s));
+    const first = all.map((s) => s.querySelector("input").checked);
     // Flips each switch in turn, so the stretching thumb is seen.
     play((i) => {
       const input = all[i % all.length].querySelector("input");
       input.checked = !input.checked;
       input.dispatchEvent(new Event("change", { bubbles: true }));
-    }, 1300);
+    }, 1300, { rest: () => all.forEach((s, k) => {   // On leave: back to how it started, with its own motion.
+      const input = s.querySelector("input");
+      if (input.checked !== first[k]) { input.checked = first[k]; input.dispatchEvent(new Event("change", { bubbles: true })); }
+    }) });
   },
   states(grid) {
     const cols = [["Off", {}], ["On", { on: true }], ["Unavailable", { off: true }]];
