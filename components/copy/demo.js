@@ -77,7 +77,7 @@ export function CopyEmail() {
   preview(el, play) {
     el.innerHTML = button('data-variant="filled"', DEF);
     const b = el.querySelector(".ui-copy"); copyButton(b);
-    play((i) => { if (i % 2) delete b.dataset.state; else { b.style.setProperty("--x", "30%"); b.style.setProperty("--ui-copy-reach", "16"); b.dataset.state = "done"; } }, 1400);
+    play((i) => { if (i % 2) delete b.dataset.state; else { b.style.setProperty("--x", "30%"); b.style.setProperty("--ui-copy-reach", "16"); b.dataset.state = "done"; } }, 1400, { rest: () => delete b.dataset.state });   // On leave: back to how it started, with its own motion.
   },
   notes: {
     problem: [
