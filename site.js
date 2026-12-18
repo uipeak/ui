@@ -38,9 +38,12 @@ import inkThemeAsset from "./components/ink-theme/demo.js";
 import ditherUploadAsset from "./components/dither-upload/demo.js";
 import videoUploadAsset from "./components/video-upload/demo.js";
 import confirmWaveAsset from "./components/confirm-wave/demo.js";
+import liquidMeterAsset from "./components/liquid-meter/demo.js";
+import gravityTagsAsset from "./components/gravity-tags/demo.js";
+import shatterDeleteAsset from "./components/shatter-delete/demo.js";
 
 // Add each approved asset here. Everything else on the site is built from this list.
-const assets = [actionButtonAsset, segmentedAsset, smartFieldAsset, passwordFieldAsset, tabsAsset, carouselAsset, switchAsset, accordionAsset, rangeAsset, holdAsset, quantityAsset, chipsAsset, dialogAsset, toastAsset, popoverAsset, selectAsset, otpAsset, checkAsset, commandAsset, tooltipAsset, webLoaderAsset, magneticAsset, fireAsset, glassTabBarAsset, wavePreloaderAsset, liquidGalleryAsset, liquidCarouselAsset, ratingAsset, paginationAsset, progressAsset, copyAsset, tagsAsset, inkThemeAsset, ditherUploadAsset, videoUploadAsset, confirmWaveAsset];
+const assets = [actionButtonAsset, segmentedAsset, smartFieldAsset, passwordFieldAsset, tabsAsset, carouselAsset, switchAsset, accordionAsset, rangeAsset, holdAsset, quantityAsset, chipsAsset, dialogAsset, toastAsset, popoverAsset, selectAsset, otpAsset, checkAsset, commandAsset, tooltipAsset, webLoaderAsset, magneticAsset, fireAsset, glassTabBarAsset, wavePreloaderAsset, liquidGalleryAsset, liquidCarouselAsset, ratingAsset, paginationAsset, progressAsset, copyAsset, tagsAsset, inkThemeAsset, ditherUploadAsset, videoUploadAsset, confirmWaveAsset, liquidMeterAsset, gravityTagsAsset, shatterDeleteAsset];
 
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
@@ -93,6 +96,9 @@ const SHARED = {
   "dither-upload": [],
   "video-upload": [],
   "confirm-wave": [],
+  "liquid-meter": [],
+  "gravity-tags": [],
+  "shatter-delete": [],
   "action-button": SHARED_ALL.filter((k) => k !== "border"),   // the button draws its own outline
   "range-slider": SHARED_ALL.filter((k) => k !== "speed"),     // its motion is physics, not timed
   "toast": SHARED_ALL.filter((k) => k !== "shape" && k !== "size"),
@@ -492,7 +498,7 @@ function mount(a) {
 }
 
 // Order on the page: these first, then the other Pro components, then the free ones.
-const FIRST = ["confirm-wave", "video-upload", "dither-upload", "ink-theme", "liquid-carousel", "liquid-gallery", "wave-preloader", "magnetic-smear", "fire-cursor", "web-loader", "glass-tab-bar"];
+const FIRST = ["shatter-delete", "gravity-tags", "liquid-meter", "confirm-wave", "video-upload", "dither-upload", "ink-theme", "liquid-carousel", "liquid-gallery", "wave-preloader", "magnetic-smear", "fire-cursor", "web-loader", "glass-tab-bar"];
 const isPro = (a) => UIPeakAccess.premium.has(a.id);
 const rest = assets.filter((a) => !FIRST.includes(a.id));
 [...FIRST.map((id) => assets.find((a) => a.id === id)).filter(Boolean), ...rest.filter(isPro), ...rest.filter((a) => !isPro(a))].forEach(mount);
