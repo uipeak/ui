@@ -1,0 +1,23 @@
+/* Gravity Tags. Before the script runs, and with reduced motion, this is a plain wrapped list. With the script, the tags fall into a pile. */
+.ui-gravity {
+  position: relative; box-sizing: border-box; display: flex; flex-wrap: wrap; align-content: flex-end; gap: 8px; margin: 0; padding: var(--ui-gravity-pad, 16px); list-style: none;
+  width: var(--ui-gravity-w, min(620px, 100%)); height: var(--ui-gravity-h, 340px); border-radius: var(--ui-gravity-r, 32px); overflow: hidden;
+  background: var(--ui-fill, #fff); box-shadow: var(--ui-shadow, 0 0 0 1px rgb(0 0 0 / .08)); color: var(--ui-ink, #1D1D1F); font-family: var(--ui-font, inherit);
+}
+.ui-gravity__tag {
+  appearance: none; -webkit-appearance: none; box-sizing: border-box; display: inline-flex; align-items: center; justify-content: center; gap: 8px; flex: none;
+  height: var(--ui-gravity-tag-h, 46px); padding: 0 calc(var(--ui-gravity-tag-h, 46px) * .46); margin: 0; border: 0; border-radius: 999px;
+  background: var(--ui-accent, var(--ui-ink, #1D1D1F)); color: var(--ui-on-accent, var(--ui-bg, #fff)); font-weight: 500; font-size: var(--ui-gravity-font, 15px); line-height: 1; letter-spacing: -.01em; font-family: inherit;
+  white-space: nowrap; text-decoration: none; cursor: pointer; user-select: none; -webkit-user-select: none; -webkit-tap-highlight-color: transparent;
+}
+/* Three looks, so a pile is not one flat colour. */
+.ui-gravity__tag[data-tone="line"] { background: var(--ui-fill, #fff); color: inherit; box-shadow: inset 0 0 0 1.5px currentColor; }
+.ui-gravity__tag[data-tone="soft"] { background: color-mix(in srgb, currentColor 9%, var(--ui-fill, #fff)); color: inherit; }
+.ui-gravity__tag[data-round] { width: var(--ui-gravity-tag-h, 46px); padding: 0; }
+.ui-gravity__tag:focus-visible { outline: 2px solid var(--ui-focus, var(--ui-ink, #1D1D1F)); outline-offset: 3px; }
+/* Live: the script places every tag itself. */
+.ui-gravity[data-live] { display: block; padding: 0; }
+.ui-gravity[data-live] .ui-gravity__tag { position: absolute; left: 0; top: 0; will-change: transform; touch-action: none; cursor: grab; }
+.ui-gravity[data-live] .ui-gravity__tag[data-held] { cursor: grabbing; z-index: 2; }
+.ui-gravity[data-live] li { display: contents; }
+@media (forced-colors: active) { .ui-gravity__tag { border: 1px solid ButtonText; } }
