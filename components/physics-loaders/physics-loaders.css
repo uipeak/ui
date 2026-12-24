@@ -1,0 +1,4 @@
+/* Physics Loaders. The dots take the text colour; set color on the element, or --ui-ink for the page. */
+.ui-ploader { display: inline-block; line-height: 0; vertical-align: middle; color: var(--ui-ink, currentColor); transition: color 1ms; }
+.ui-ploader canvas { display: block; }
+@media (forced-colors: active) { .ui-ploader { color: CanvasText; } }
