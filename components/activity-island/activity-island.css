@@ -1,0 +1,81 @@
+/* Activity Island. It takes the ink colour as its body and the page colour as its text, so it turns over with light and dark.
+   Set --ui-island-bg and --ui-island-ink to fix its colours instead. The element keeps the height of the closed pill; the open card hangs below it. */
+.ui-island { --_bg: var(--ui-island-bg, var(--ui-ink, #1D1D1F)); --_ink: var(--ui-island-ink, var(--ui-bg, #fff)); --_accent: currentColor; position: relative; z-index: 20; display: block; height: 40px; color: var(--_ink); font: 600 14px/1.25 var(--ui-font, inherit); letter-spacing: -.01em; -webkit-tap-highlight-color: transparent; }
+.ui-island__body { position: absolute; inset: 0; transform-origin: 50% 0; }
+.ui-island__goo, .ui-island__clip, .ui-island__bubble, .ui-island__glow, .ui-island__rim { transition: opacity 220ms; }
+.ui-island[data-state="idle"] :is(.ui-island__goo, .ui-island__clip, .ui-island__bubble, .ui-island__glow, .ui-island__rim) { opacity: 0; pointer-events: none; }
+.ui-island__goo { position: absolute; inset: 0; pointer-events: none; }
+.ui-island__drop, .ui-island__glow { position: absolute; top: 0; left: 50%; transform-origin: 50% 0; }
+.ui-island__drop { background: var(--_bg); }
+/* Its body is one soft outline, drawn afresh as it moves. The rim is the same outline again: a thin line of light, brightest along the top */
+.ui-island__skin, .ui-island__rim { position: absolute; top: 0; left: 50%; overflow: visible; transform-origin: 0 0; pointer-events: none; } .ui-island__skin path { fill: var(--_bg); }
+.ui-island__rim path { fill: none; stroke: color-mix(in srgb, var(--_ink) 13%, transparent); stroke-width: 1; }
+/* The light its accent throws on the page under it */
+.ui-island__glow { background: var(--_accent); filter: blur(26px); opacity: 0; translate: 0 10px; scale: .82 .7; pointer-events: none; transition: opacity 400ms, background 400ms; }
+.ui-island[data-accent]:not([data-state="idle"]) .ui-island__glow { opacity: .34; } .ui-island[data-accent][data-state="expanded"] .ui-island__glow { opacity: .46; }
+.ui-island__drop, .ui-island__bubble { width: 40px; height: 40px; border-radius: 50%; transform-origin: 50% 50%; }
+/* A thin rim of light along its edge, brightest at the top */
+.ui-island__clip { position: absolute; top: 0; left: 50%; overflow: hidden; transform-origin: 50% 0; touch-action: none; user-select: none; -webkit-user-select: none; }
+/* The light that slides over the open card under the pointer */
+.ui-island__sheen { position: absolute; inset: 0; pointer-events: none; opacity: 0; transition: opacity 320ms; background: radial-gradient(260px circle at var(--_lx, 50%) var(--_ly, 30%), color-mix(in srgb, var(--_ink) 13%, transparent), transparent 70%); }
+.ui-island[data-lit] .ui-island__sheen { opacity: 1; }
+.ui-island__spark { position: absolute; z-index: 3; border-radius: 50%; background: var(--_accent); box-shadow: 0 0 8px var(--_accent); pointer-events: none; }
+.ui-island:not([data-accent]) .ui-island__spark { background: var(--_bg); box-shadow: none; }
+.ui-island__pill, .ui-island__bubble { appearance: none; border: 0; margin: 0; background: none; color: inherit; font: inherit; letter-spacing: inherit; cursor: pointer; touch-action: none; }
+.ui-island[data-held] :is(.ui-island__pill, .ui-island__card) { cursor: grabbing; }
+.ui-island__pill { position: absolute; top: 0; left: 50%; translate: -50% var(--_pull, 0); display: flex; align-items: center; gap: 8px; height: 40px; width: max-content; max-width: min(300px, 80vw); padding: 0 14px 0 11px; border-radius: 20px; white-space: nowrap; transition: opacity 180ms, filter 180ms; }
+.ui-island__card { position: absolute; top: 0; left: 50%; translate: -50% 0; display: grid; gap: 14px; padding: 16px; opacity: 0; transition: opacity 140ms; cursor: pointer; outline: 0; text-align: left; }
+.ui-island[data-state="expanded"] .ui-island__pill { opacity: 0; filter: blur(6px); }
+.ui-island[data-state="expanded"] .ui-island__card { opacity: 1; }
+.ui-island__bubble { position: absolute; top: 0; left: 50%; display: grid; place-items: center; padding: 0; color: var(--_accent); }
+.ui-island__icon { flex: none; display: grid; place-items: center; width: 20px; height: 20px; } .ui-island__icon svg { width: 100%; height: 100%; }
+.ui-island__icon--tint { color: var(--_accent); }
+.ui-island__icon--big { position: relative; width: 46px; height: 46px; padding: 12px; border-radius: 15px; background: color-mix(in srgb, currentColor 14%, transparent); overflow: hidden; }
+/* Glass: a faint body, a bright edge at the top, a shaded one at the bottom, and a soft reflection across one corner */
+.ui-island__icon--vessel { color: #fff; background: color-mix(in srgb, var(--_ink) 10%, transparent); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--_ink) 12%, transparent), inset 0 1.5px 1px color-mix(in srgb, var(--_ink) 22%, transparent), inset 0 -6px 10px rgb(0 0 0 / .18); }
+.ui-island__icon--vessel canvas { position: absolute; inset: 0; width: 100%; height: 100%; } .ui-island:not([data-accent]) .ui-island__icon--vessel canvas { opacity: .5; }
+.ui-island__icon--vessel svg { position: relative; filter: drop-shadow(0 1px 1.5px rgb(0 0 0 / .45)); }
+.ui-island__icon--vessel::after, .ui-island__icon--disc::after { content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; background: linear-gradient(135deg, rgb(255 255 255 / .28), rgb(255 255 255 / .04) 34%, transparent 46%); }
+/* A record: fine grooves, a coloured label, and a hole. The streaks of light on it stay where the light is while it turns */
+.ui-island__icon--disc, .ui-island__icon--dial { padding: 0; } .ui-island__icon--disc { background: color-mix(in srgb, var(--_ink) 12%, transparent); }
+.ui-island__disc { position: relative; width: 38px; height: 38px; border-radius: 50%; background: repeating-radial-gradient(circle, #0b0b0c 0 1px, #1c1c1f 1px 2px); box-shadow: 0 1px 3px rgb(0 0 0 / .5), inset 0 0 0 1px rgb(255 255 255 / .08); }
+.ui-island__disc i { position: absolute; inset: 12px; border-radius: 50%; background: radial-gradient(circle, #0b0b0c 0 1.6px, transparent 1.7px), conic-gradient(from 20deg, var(--_accent) 0 62%, color-mix(in srgb, var(--_accent) 55%, #fff) 62% 70%, var(--_accent) 70%); }
+.ui-island:not([data-accent]) .ui-island__disc i { background: radial-gradient(circle, #0b0b0c 0 1.6px, transparent 1.7px), conic-gradient(from 20deg, #e9e9ee 0 62%, #9a9aa2 62% 70%, #e9e9ee 70%); }
+.ui-island__icon--disc::before { content: ""; position: absolute; z-index: 1; width: 38px; height: 38px; border-radius: 50%; pointer-events: none; background: conic-gradient(from 30deg, transparent 0 8%, rgb(255 255 255 / .2) 13%, transparent 19% 50%, rgb(255 255 255 / .13) 56%, transparent 62%); -webkit-mask: radial-gradient(circle, transparent 7.5px, #000 8px); mask: radial-gradient(circle, transparent 7.5px, #000 8px); }
+/* A small clock face: twelve marks and a hand */
+.ui-island__dial { width: 100%; height: 100%; } .ui-island__dial circle { fill: none; stroke: currentColor; stroke-width: 3; opacity: .45; }
+.ui-island__dial line { stroke: var(--_accent); stroke-width: 2.4; stroke-linecap: round; transform-origin: 23px 23px; } .ui-island__dial .ui-island__pin { fill: var(--_accent); stroke: none; opacity: 1; }
+.ui-island__icon--dial { color: var(--_ink); }
+/* The sound, across the card */
+.ui-island__wave { display: flex; align-items: center; justify-content: space-between; height: 30px; color: var(--_accent); } .ui-island__wave i { width: 4px; height: 100%; border-radius: 2px; background: currentColor; scale: 1 .1; }
+.ui-island__wave i:nth-child(n+19) { opacity: .32; }
+.ui-island__title { overflow: hidden; text-overflow: ellipsis; }
+.ui-island__time { margin-left: 4px; font-variant-numeric: tabular-nums; opacity: .72; white-space: nowrap; } .ui-island__time span { display: inline-block; white-space: pre; }
+.ui-island__head { display: flex; align-items: center; gap: 12px; min-width: 0; }
+.ui-island__text { flex: 1; min-width: 0; display: grid; gap: 3px; } .ui-island__text b { font-weight: 650; font-size: 16px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ui-island__text > span { font-weight: 500; font-size: 13.5px; opacity: .66; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ui-island__head .ui-island__time { font-size: 22px; font-weight: 600; letter-spacing: -.03em; opacity: 1; }
+.ui-island__ring { flex: none; width: 20px; height: 20px; rotate: -90deg; margin-left: 2px; } .ui-island__ring circle { fill: none; stroke: var(--_accent); stroke-width: 3; stroke-linecap: round; }
+.ui-island__ring circle:first-child { stroke: currentColor; opacity: .2; }
+.ui-island__way { display: flex; align-items: center; gap: 10px; font-size: 12px; font-weight: 600; } .ui-island__way > span { opacity: .6; white-space: nowrap; }
+.ui-island__bar { position: relative; flex: 1; height: 6px; } .ui-island__bar > span { position: absolute; inset: 0; border-radius: 99px; background: color-mix(in srgb, currentColor 18%, transparent); overflow: hidden; }
+.ui-island__bar i { display: block; height: 100%; border-radius: inherit; background: linear-gradient(90deg, color-mix(in srgb, var(--_accent) 45%, transparent), var(--_accent)); transform-origin: 0 50%; scale: 0 1; }
+.ui-island__bar b { position: absolute; top: 50%; left: 0; width: 16px; height: 16px; margin: -8px 0 0 -8px; border-radius: 50%; background: var(--_accent); border: 3px solid var(--_bg); box-shadow: 0 0 0 1.5px var(--_accent), 0 0 14px var(--_accent); }
+.ui-island__bar b[data-tip] { width: 6px; height: 6px; margin: -3px 0 0 -5px; border: 0; background: #fff; box-shadow: 0 0 10px 3px var(--_accent); opacity: .9; }
+/* The marker on a journey sends out rings, like a signal */
+.ui-island__bar b:not([data-tip])::after { content: ""; position: absolute; inset: -3px; border-radius: 50%; border: 1.5px solid var(--_accent); animation: ui-island-ping 1.8s cubic-bezier(.2, .6, .3, 1) infinite; }
+.ui-island:not([data-state="expanded"]) .ui-island__bar b::after { animation: none; }
+@keyframes ui-island-ping { from { scale: 1; opacity: .8; } to { scale: 3.2; opacity: 0; } }
+.ui-island__eq { flex: none; display: flex; align-items: center; gap: 2.5px; height: 18px; margin-left: 4px; color: var(--_accent); }
+.ui-island__eq i { width: 3px; height: 100%; border-radius: 2px; background: currentColor; transform-origin: 50% 50%; scale: 1 .2; }
+.ui-island__head .ui-island__eq { height: 24px; gap: 3px; } .ui-island__head .ui-island__eq i { width: 3.5px; }
+.ui-island__acts { display: flex; gap: 8px; } .ui-island__acts[hidden] { display: none; }
+.ui-island__act { appearance: none; flex: 1; min-height: 44px; padding: 0 16px; border: 0; border-radius: 22px; background: var(--_ink); color: var(--_bg); font: 650 14px/1 var(--ui-font, inherit); cursor: pointer; touch-action: manipulation; transition: scale 160ms cubic-bezier(.3, 1.4, .5, 1), opacity 160ms; }
+.ui-island__act--plain { background: color-mix(in srgb, currentColor 14%, transparent); color: inherit; }
+.ui-island__act:active { scale: .96; }
+.ui-island__pill:focus-visible { outline: 2px solid var(--_ink); outline-offset: -5px; }
+.ui-island__bubble:focus-visible { outline: 2px solid var(--_ink); outline-offset: -5px; }
+.ui-island__card:focus-visible, .ui-island__act:focus-visible { outline: 2px solid var(--_ink); outline-offset: 2px; } .ui-island__card:focus-visible { outline-offset: -5px; border-radius: 24px; }
+.ui-island__say { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); } .ui-island__probe { display: none; color: var(--_accent); }
+@media (prefers-reduced-motion: reduce) { .ui-island__pill { transition: opacity 120ms; filter: none; } .ui-island__bar b::after { animation: none !important; opacity: 0; } }
+@media (forced-colors: active) { .ui-island__skin path { fill: Canvas; stroke: CanvasText; } .ui-island__drop { background: Canvas; outline: 1px solid CanvasText; } .ui-island { color: CanvasText; } .ui-island__goo { filter: none !important; } .ui-island__glow { display: none; } }
